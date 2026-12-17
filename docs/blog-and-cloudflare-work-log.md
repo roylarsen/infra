@@ -191,14 +191,12 @@ In `roylarsen/infra`:
   Tunnel connector token, not a DNS API token, and cannot be reused for
   external-dns. Cloudflare automation would need a separate scoped API token
   and provider configuration.
-- **Nginx security update needs review.** During the November 23 check, the
-  running nginx version was 1.31.7 and the
-  `nginxinc/nginx-unprivileged:1.31-alpine` tag also resolved to 1.31.7, while
-  nginx.org listed fixes in later 1.31 releases. The official nginx 1.31.10
-  Alpine image existed, but it was not substituted because compatibility with
-  the unprivileged runtime configuration had not been tested. Recheck the
-  current unprivileged image and advisories, then rebuild and redeploy if
-  needed.
+- ~~**Nginx security update needs review.**~~ **Done 2026-12-17.** The
+  `nginxinc/nginx-unprivileged` repo stopped publishing at 1.31.7; the image
+  moved to `nginx/nginx-unprivileged`. roylarsen.xyz PR #38 switched the base
+  image, and the blag image `f6de47c` now runs nginx 1.31.11 on both pods.
+  The rollout also required moving Istio off the retired Google-hosted chart
+  repo and image registry (`40e98c4`).
 - **Home/cluster availability is now blog availability:** an outage affecting
   the home network, cluster, or tunnel can take down the blog. The DigitalOcean
   app remains the rollback option until decommission.
