@@ -27,7 +27,7 @@ spec:
               app: blag
       containers:
         - name: blag
-          image: ghcr.io/roylarsen/blag:6b7699167b5fc990bd15244492e649697d4e434e
+          image: ghcr.io/roylarsen/blag:f6de47cff8b7823a0f21fd2cb5e20560b3db331c
           ports:
             - name: http
               containerPort: 8080
