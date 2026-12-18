@@ -34,6 +34,39 @@ Started from the November 2026 Copilot handoff (formerly
   GitHub token files in `$HOME`, and delete the dead `~/.dotoken`.
 - **Stale local branches** in the infra clone: `new-k3s`, `old-main-backup`.
 
+## Projects
+
+Larger pieces of work. Each is a stub until it's planned.
+
+### Enabling PVCs in k8s
+
+- **Goal:** persistent volumes that survive a pod moving to another node.
+- **Today:** only k3s's built-in `local-path` StorageClass exists (the
+  default, with reclaim policy Delete and no volume expansion). Volumes are
+  tied to one node's disk. Prometheus, Alertmanager and Grafana use it.
+- **To decide:** the backend (for example Longhorn, NFS from Proxmox, or
+  Proxmox CSI), whether node disks need to grow from 20 GiB, backups, and
+  whether to make it the default and migrate the monitoring volumes.
+- Forgejo and OpenBao both need this, so it comes first.
+
+### OpenBao hosting
+
+- **Goal:** run OpenBao in the cluster for secrets.
+- **To decide:** storage (integrated Raft on PVCs), how unseal keys are
+  handled, how it's exposed (internal only via Istio, or through the tunnel),
+  TLS through cert-manager, and whether it replaces or sits alongside
+  SOPS/age (for example via External Secrets Operator).
+- Depends on: enabling PVCs.
+
+### Forgejo hosting
+
+- **Goal:** self-host Git with Forgejo.
+- **To decide:** the database (SQLite or PostgreSQL), storage for
+  repositories and LFS, the hostname and exposure (tunnel or internal), SSH
+  access, CI with Forgejo Actions runners, backups, and whether to mirror or
+  move repos from GitHub. Moving `infra` would also mean re-pointing Flux.
+- Depends on: enabling PVCs. It could use OpenBao for its secrets.
+
 ## Upcoming dates
 
 - **2027-02-09:** `grafana-tls` renews (cert-manager, DNS-01 via Cloudflare).
