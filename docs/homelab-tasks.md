@@ -10,9 +10,6 @@ Started from the November 2026 Copilot handoff (formerly
 
 ## Open
 
-- **Alerts go nowhere.** Alertmanager only has the `null` receiver, so
-  `FluxResourceNotReady` and every other alert are visible only in
-  Prometheus/Alertmanager. Add a receiver (email, Discord, ntfy, …).
 - **Terraform drift on the k3s agent VMs.** `terraform plan` in `tf/` wants
   in-place changes to `proxmox_vm_qemu.agent[0..1]` (`vm_state`,
   `startup_shutdown`, computed IP/SSH fields). Investigate before any full
@@ -83,6 +80,9 @@ Larger pieces of work. Each is a stub until it's planned.
   automates it, and there is no active DigitalOcean token.
 - **Flux pushes to infra `main`.** `fluxcdbot` commits blog image tags, so pull
   before pushing. Pause with `flux suspend image update blag`.
+- **Alerts go nowhere.** Alertmanager only has the `null` receiver, so alerts
+  (including `FluxResourceNotReady`) are visible only in Prometheus,
+  Alertmanager and Grafana. Accepted for now.
 
 ## Done
 
