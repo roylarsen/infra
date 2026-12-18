@@ -27,7 +27,7 @@ spec:
               app: blag
       containers:
         - name: blag
-          image: ghcr.io/roylarsen/blag:f6de47cff8b7823a0f21fd2cb5e20560b3db331c # {"$imagepolicy": "flux-system:blag"}
+          image: ghcr.io/roylarsen/blag:main-02a89ec-1797627257 # {"$imagepolicy": "flux-system:blag"}
           ports:
             - name: http
               containerPort: 8080
