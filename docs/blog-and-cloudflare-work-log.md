@@ -200,9 +200,17 @@ In `roylarsen/infra`:
   The rollout also required moving Istio off the retired Google-hosted chart
   repo and image registry (`40e98c4`).
 - **Home/cluster availability is now blog availability:** an outage affecting
-  the home network, cluster, or tunnel can take down the blog. The DigitalOcean
-  app remains the rollback option until decommission.
-- A prior audit noted sensitive artifacts in the old infra `main` history and
-  recommended rotating the DigitalOcean DNS token. No credential values are
-  recorded here; rotation status was not confirmed. Keep the SOPS age private
+  the home network, cluster, or tunnel can take down the blog. This is
+  accepted by design; there is no rollback host.
+- ~~**xhousebreakx.org DNS on DigitalOcean.**~~ **Done 2026-12-18.** The zone
+  now uses Cloudflare nameservers. cert-manager solves DNS-01 through
+  Cloudflare, `external-dns-cloudflare` manages `grafana`, and Terraform
+  manages the node, `technodrome` and `plex` records (`1aa5ef2`, `20bf519`).
+  The DigitalOcean external-dns instance, its Secrets and the Terraform
+  DigitalOcean provider were removed, and the DigitalOcean zones were deleted.
+  `tastefuldinosaurerotica.com` intentionally remains in DigitalOcean.
+- **Credentials:** a prior audit noted sensitive artifacts in the old infra
+  `main` history and recommended rotating the DigitalOcean DNS token. Nothing in
+  the cluster uses a DigitalOcean token any more, but the token should still be
+  rotated. No credential values are recorded here. Keep the SOPS age private
   key backed up.
