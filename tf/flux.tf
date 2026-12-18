@@ -30,7 +30,8 @@ resource "null_resource" "flux_bootstrap" {
         --owner='${var.github_owner}' \
         --repository='${var.github_repository}' \
         --branch='${var.flux_branch}' \
-        --path='${var.flux_path}'
+        --path='${var.flux_path}' \
+        --components-extra=image-reflector-controller,image-automation-controller
     EOT
 
     environment = {

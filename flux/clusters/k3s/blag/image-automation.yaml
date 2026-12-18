@@ -1,0 +1,54 @@
+# Flux image automation for the blog. CI (roylarsen.xyz .github/workflows/blag.yaml)
+# tags each build main-<short sha>-<unix timestamp>; the policy picks the newest
+# and the automation commits it to the $imagepolicy marker in blag.yaml on main.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: blag
+  namespace: flux-system
+spec:
+  image: ghcr.io/roylarsen/blag
+  interval: 5m
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: blag
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: blag
+  filterTags:
+    pattern: '^main-[a-f0-9]+-(?P<ts>[0-9]+)$'
+    extract: '$ts'
+  policy:
+    numerical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: blag
+  namespace: flux-system
+spec:
+  interval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: fluxcdbot
+        email: fluxcdbot@users.noreply.github.com
+      messageTemplate: |
+        Deploy blag {{ range .Changed.Changes }}{{ .NewValue }}{{ end }}
+
+        Automated image update by Flux.
+    push:
+      branch: main
+  update:
+    path: ./flux/clusters/k3s/blag
+    strategy: Setters
