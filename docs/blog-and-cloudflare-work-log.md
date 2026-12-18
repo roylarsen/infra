@@ -184,9 +184,12 @@ In `roylarsen/infra`:
   `deploy_infra.yaml` workflow, and the committed `blag/output/`. The stale
   `roylarsen.xyz` DNS zone and `roylarsen_xyz` project in DigitalOcean, the
   Spaces tfstate file, and the unused repo secrets were removed by hand.
-- **Image deployment is not fully automated.** GitHub Actions publishes the
-  image; the Deployment's SHA still has to be changed in the infra repo.
-  Flux image automation controllers and image policies have not been set up.
+- ~~**Image deployment is not fully automated.**~~ **Done 2026-12-18.** CI
+  also tags each image `main-<short sha>-<unix timestamp>` (roylarsen.xyz
+  PR #40). Flux's image controllers pick the newest tag and `fluxcdbot`
+  commits it to `blag.yaml` on infra `main` (`f695ef2`; first automated
+  deploy `d53bee7`). Pull before pushing to infra `main`. To pause deploys,
+  suspend the `blag` ImageUpdateAutomation.
 - ~~**External-dns still uses DigitalOcean.**~~ **Done 2026-12-18.** A second
   instance, `external-dns-cloudflare`, manages `roylarsen.xyz` with a token
   scoped to that zone (`cc6763c`). It is upsert-only and acts only on
