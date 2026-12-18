@@ -17,9 +17,6 @@ Started from the November 2026 Copilot handoff (formerly
   in-place changes to `proxmox_vm_qemu.agent[0..1]` (`vm_state`,
   `startup_shutdown`, computed IP/SSH fields). Investigate before any full
   apply; until then apply with `-target`.
-- **`~/.prox` uses the wrong Proxmox hostname.** `PM_API_URL` points at
-  `technodrome.xhousebreakx.local`, but the certificate is for
-  `technodrome.xhousebreakx.org`, so plans fail. Change it to the `.org` name.
 - **Terraform plans need `TF_VAR_github_token`** (or `bootstrap_flux=false`);
   otherwise the `flux_bootstrap` precondition fails.
 - **Istio is on 1.30.5**, the last release published to the retired Google
@@ -89,6 +86,8 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-18:** `~/.prox` now points `PM_API_URL` at
+  `technodrome.xhousebreakx.org`, matching the Proxmox certificate.
 - **2026-12-18:** Credentials. The DigitalOcean tokens were revoked; nothing
   uses one. The SOPS age private key is backed up off-machine.
 - **2026-12-18:** Blog image deploys automated. CI adds a
