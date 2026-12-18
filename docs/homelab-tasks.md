@@ -21,9 +21,6 @@ Started from the November 2026 Copilot handoff (formerly
   from `docker.io/istio`).
 - **No Grafana dashboard for the blog.** nginx metrics (`nginx_up`, request
   counters) are scraped but there is no dashboard.
-- **Stale annotation:** the `istio-ingressgateway` Service still carries
-  `external-dns.alpha.kubernetes.io/hostname: grafana.xhousebreakx.org`. It is
-  ignored (no opt-in annotation); remove it from `flux/clusters/k3s/istio`.
 
 ## Projects
 
@@ -93,6 +90,8 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-18:** Removed the stale `external-dns.alpha.kubernetes.io/hostname`
+  annotation from the `istio-ingressgateway` Service values.
 - **2026-12-18:** Stale branches deleted: `new-k3s` (local and GitHub) and
   local `old-main-backup`. Only `main` remains.
 - **2026-12-18:** Token files in `$HOME` (`.github_pat`, `.cfroylarsen.xyz`,
