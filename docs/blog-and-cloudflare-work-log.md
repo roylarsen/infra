@@ -179,10 +179,13 @@ In `roylarsen/infra`:
 
 ## Follow-ups and risks
 
-- **DigitalOcean decommission is pending.** After a suitable soak period,
-  remove the old App Platform app, stale DigitalOcean DNS/IaC and deployment
-  workflow, then update the blog README. Keep the existing rollback until that
-  work is explicitly approved.
+- **DigitalOcean decommission is mostly done (2026-12-18).** The App Platform
+  app was deleted, and roylarsen.xyz PR #39 removed `iac/roylarsen.xyz`, the
+  `deploy_infra.yaml` workflow, and the committed `blag/output/`. Still to
+  remove by hand: the stale `roylarsen.xyz` DNS zone and `roylarsen_xyz`
+  project in DigitalOcean, `states/roylarsen.xyz.tfstate` in the Spaces
+  bucket, and the repo secrets `DIGITALOCEAN_TOKEN`, `AWS_ACCESS_KEY_ID` and
+  `AWS_SECRET_ACCESS_KEY` if nothing else uses them.
 - **Image deployment is not fully automated.** GitHub Actions publishes the
   image; the Deployment's SHA still has to be changed in the infra repo.
   Flux image automation controllers and image policies have not been set up.
