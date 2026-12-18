@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: external-dns-cloudflare
+    namespace: external-dns-cloudflare
+stringData:
+    CF_API_TOKEN: ENC[AES256_GCM,data:b1e+xpy3Fnfx88RQ3PbC//amC3BHX/cuk8skGVfHDkuxmsnV8koT8FM19Q8qaRmGVPFI6x4=,iv:9MqF6Vj11bDGg6f8hngnwD0mnzk1VGVULv8k+o5erdQ=,tag:zwPY3JVBSK3Xq+uM7nSCGA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBQWk1lWVhSK2c0bDQ0S05v
+            QlNHcFEvN0NtWDhQcEVPeThDdGQ2bmhndHl3CmFLYldsdkVHK1dnSDZXNTVxQys4
+            Rldid0kweVhqeWJ0V09oWHJDQUlGVGsKLS0tIFVHNk9qS3ZuRDA1aElEQU85Zmk2
+            dXN0WmIyaUdBYVRmbEdNL2R1dytHZmcKGb3X5+FcS8bfmuLZoRjLEjJDGn2z6mKk
+            HHpp3IGeHdPYq4CQSG4LuNLLM3ywGCKU61EHXHVl0JuxvDBwgluX+w==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1udfy4gxq8x8am8evcpvv9gk76zy2wldgdr7cyc09pxhp9tmtxslslttnr8
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-18T15:51:35Z"
+    mac: ENC[AES256_GCM,data:D2jS5KGsN29daf+GeRrJ+GTAqMes88ONHyzs12fJKDvIVNB+5E9BosgHvyWyQk0Do58/H1IsAM8bdvSv1mktb4La3kMZTVIad5Bx/z/55kJenTT6E8p7OEg6YWWiXFsUQtFwIZY7VlNQz+WC9X4d8IHEIKaUH0jJykpsKSuwXpA=,iv:M5fCynLdlBEo3hN6IUgvUBR1xM9uXzy7X1bCEZm362Q=,tag:0lEF3n8TXvop20vvns7QGA==,type:str]
+    version: 3.13.3

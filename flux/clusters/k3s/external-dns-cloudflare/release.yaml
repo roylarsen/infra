@@ -1,0 +1,47 @@
+# Second external-dns instance: Cloudflare zone roylarsen.xyz.
+# The DigitalOcean instance in ../external-dns still owns xhousebreakx.org.
+# Records already managed by Terraform (tf/cloudflare.tf) are left alone:
+# upsert-only never deletes, the TXT registry only claims records it created,
+# and the annotation filter means only resources that opt in are considered.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: external-dns-cloudflare
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: external-dns-cloudflare
+  namespace: external-dns-cloudflare
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: external-dns
+      version: 1.20.0
+      sourceRef:
+        kind: HelmRepository
+        name: external-dns
+        namespace: external-dns
+  values:
+    provider:
+      name: cloudflare
+    env:
+      - name: CF_API_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: external-dns-cloudflare
+            key: CF_API_TOKEN
+    domainFilters:
+      - roylarsen.xyz
+    sources:
+      - service
+      - ingress
+      - istio-gateway
+      - istio-virtualservice
+    policy: upsert-only
+    registry: txt
+    txtOwnerId: k3s-cf
+    extraArgs:
+      # Opt in per resource with: external-dns.roylarsen.xyz/enabled: "true"
+      - --annotation-filter=external-dns.roylarsen.xyz/enabled=true
