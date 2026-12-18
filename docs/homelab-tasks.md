@@ -59,6 +59,16 @@ Larger pieces of work. Each is a stub until it's planned.
   move repos from GitHub. Moving `infra` would also mean re-pointing Flux.
 - Depends on: enabling PVCs. It could use OpenBao for its secrets.
 
+### Remote Terraform state
+
+- **Goal:** move `tf/` state off this machine into storage with backups.
+- **Today:** state is only local (`tf/terraform.tfstate`), with no backup.
+  It holds secrets, so it needs encryption and access control wherever it goes.
+- **To decide:** the backend (for example an S3-compatible store like MinIO or
+  Garage, or PostgreSQL), and where it runs. This Terraform creates the
+  cluster, so state stored only in the cluster won't be there to rebuild it.
+- Depends on: the storage chosen for enabling PVCs (not the PVCs themselves).
+
 ## Upcoming dates
 
 - **2027-02-09:** `grafana-tls` renews (cert-manager, DNS-01 via Cloudflare).
