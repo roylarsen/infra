@@ -1,12 +1,12 @@
 # tf
 
-Terraform for a 3-node k3s cluster on Proxmox, with DigitalOcean DNS and a Flux bootstrap.
+Terraform for a 3-node k3s cluster on Proxmox, with Cloudflare DNS and a Flux bootstrap.
 
 ## What it creates
 
 - 3 VMs (`k3s-node-1..3`, IDs 200-202) cloned from template 9000 (see `../scripts`), static IPs `192.168.1.201-203`
 - k3s: node 1 is the server, nodes 2-3 are agents. A kubeconfig is written to `tf/kubeconfig`
-- A records `k3s-node-N.xhousebreakx.org` in DigitalOcean
+- DNS-only A records `k3s-node-N.xhousebreakx.org`, `technodrome` and `plex` in the Cloudflare `xhousebreakx.org` zone (`dns.tf`)
 - Ingress config for the existing Cloudflare tunnel (`cloudflare.tf`): `home.roylarsen.xyz` to `http://plex.xhousebreakx.local:32400` (plus the existing `plex.roylarsen.xyz` rule), with the proxied CNAME in the `roylarsen.xyz` zone
 - Blog routing on the same tunnel: `blag`, `www`, `blog` and the apex `roylarsen.xyz` go to the in-cluster `blag` service (`flux/clusters/k3s/blag`); the CNAMEs are proxied and adopted via `imports.tf`. `blog` and the apex 301 to `www` in nginx
 - Flux, bootstrapped into the cluster against `roylarsen/infra` (`main`, `flux/clusters/k3s`)
@@ -15,9 +15,8 @@ Terraform for a 3-node k3s cluster on Proxmox, with DigitalOcean DNS and a Flux 
 
 Terraform >= 1.5, `flux` and `kubectl` on PATH, and these environment variables:
 
-- `PM_API_URL` (ending `/api2/json`), `PM_USER`, `PM_PASS`: Proxmox
-- `DIGITALOCEAN_TOKEN`: DNS
-- `CLOUDFLARE_API_TOKEN`: scoped token with Zone:DNS:Edit, Zone:Zone:Read and Account:Cloudflare Tunnel:Edit
+- `PM_API_URL` (ending `/api2/json`; use `technodrome.xhousebreakx.org`, which matches the Proxmox certificate), `PM_USER`, `PM_PASS`: Proxmox
+- `CLOUDFLARE_API_TOKEN`: scoped token with Zone:DNS:Edit and Zone:Zone:Read on `roylarsen.xyz` and `xhousebreakx.org`, and Account:Cloudflare Tunnel:Edit
 - `TF_VAR_github_token`: GitHub PAT with repo access (needed when `bootstrap_flux=true`)
 
 ## Usage

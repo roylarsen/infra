@@ -101,15 +101,15 @@ variable "k3s_version" {
 }
 
 variable "dns_domain" {
-  description = "Existing DigitalOcean DNS zone that receives the node records"
+  description = "Existing Cloudflare DNS zone that receives the node records"
   type        = string
   default     = "xhousebreakx.org"
 }
 
 variable "dns_ttl" {
-  description = "TTL in seconds for the node DNS records"
+  description = "TTL in seconds for the node DNS records (Cloudflare minimum is 60; 1 means automatic)"
   type        = number
-  default     = 30
+  default     = 60
 }
 
 variable "bootstrap_flux" {

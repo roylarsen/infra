@@ -23,8 +23,8 @@ output "ssh_server" {
 }
 
 output "dns_names" {
-  description = "Node FQDNs created in DigitalOcean DNS"
-  value       = [for r in digitalocean_record.node : r.fqdn]
+  description = "Node FQDNs in Cloudflare DNS"
+  value       = [for r in cloudflare_dns_record.node : r.name]
 }
 
 output "flux_sync" {

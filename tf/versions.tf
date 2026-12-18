@@ -14,10 +14,6 @@ terraform {
       source  = "hashicorp/random"
       version = "~> 3.4"
     }
-    digitalocean = {
-      source  = "digitalocean/digitalocean"
-      version = "~> 2.0"
-    }
     null = {
       source  = "hashicorp/null"
       version = "~> 3.2"
@@ -37,9 +33,6 @@ terraform {
 provider "proxmox" {
   pm_tls_insecure = var.tls_insecure
 }
-
-# The token comes from DIGITALOCEAN_TOKEN in the environment.
-provider "digitalocean" {}
 
 # The token comes from CLOUDFLARE_API_TOKEN in the environment.
 provider "cloudflare" {}

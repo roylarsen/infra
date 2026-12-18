@@ -69,12 +69,13 @@ inherited from the template.
 - **Access:** Terraform generates an SSH key (`tf/k3s_ssh_key`) and the k3s join
   token. Both are kept in state, so keep state local and private. The key and
   `tf/kubeconfig` are gitignored.
-- **DNS:** each node gets an A record in the existing DigitalOcean zone
+- **DNS:** each node gets a DNS-only A record in the existing Cloudflare zone
   `dns_domain` (default `xhousebreakx.org`): `k3s-node-1/2/3.xhousebreakx.org`
-  pointing at the node IPs, with TTL `dns_ttl` (default 30 seconds). Terraform
-  manages only the records, not the zone. Export a DigitalOcean API token
-  (`export DIGITALOCEAN_TOKEN=...`) before running; it is never stored in files.
-  These records publish private LAN addresses in public DNS.
+  pointing at the node IPs, with TTL `dns_ttl` (default 60 seconds). The
+  `technodrome` (Proxmox) and `plex` records are managed alongside them.
+  Terraform manages only the records, not the zone; the token comes from
+  `CLOUDFLARE_API_TOKEN`. These records publish private LAN addresses in public
+  DNS.
 - **Sizing:** `cores` (2), `memory` (2048 MiB), `disk_size` (20G), `disk_storage`
   (`local-lvm`) and `bridge` (`vmbr0`) are variables. `kvm` defaults to `true`
   (CPU type `host`). On a host without `/dev/kvm`, set `-var kvm=false` to use slow
@@ -111,10 +112,9 @@ Flux decrypts SOPS-encrypted manifests using the `sops-age` secret in `flux-syst
 
 ## TLS & Ingress (cert-manager + Istio)
 
-- **cert-manager:** Installed via Flux (`flux/clusters/k3s/cert-manager`) using the Jetstack chart. A SOPS-encrypted Secret (`digitalocean-dns-token`) holds the DigitalOcean token used for ACME DNS-01 challenges.
+- **cert-manager:** Installed via Flux (`flux/clusters/k3s/cert-manager`) using the Jetstack chart. A SOPS-encrypted Secret (`cloudflare-dns-token`) holds the Cloudflare token used for ACME DNS-01 challenges.
 - **ClusterIssuers:** `letsencrypt-prod` and `letsencrypt-staging` are defined in `flux/clusters/k3s/cert-manager-issuers/`.
 - **Certificates:** Let's Encrypt issues certificates via DNS-01 (e.g. `grafana-tls` for `grafana.xhousebreakx.org` in `istio-system`).
 - **Istio Ingress:** An Istio `Gateway` terminates TLS on port 443 with HTTP->HTTPS redirection on port 80. A `VirtualService` routes `grafana.xhousebreakx.org` to Grafana (`kube-prometheus-stack-grafana:80`).
-- **DNS:** `external-dns` manages the `grafana.xhousebreakx.org` A record pointing to the Istio Ingress Gateway LoadBalancer IP (`192.168.1.161`).
-- **DNS (Cloudflare):** `external-dns-cloudflare` manages opt-in records in `roylarsen.xyz`. Annotate a Service, Ingress, or Istio Gateway/VirtualService with `external-dns.roylarsen.xyz/enabled: "true"` plus `external-dns.alpha.kubernetes.io/hostname`. Existing records are managed by Terraform in `tf/cloudflare.tf`.
+- **DNS (Cloudflare):** `external-dns-cloudflare` manages opt-in records in `roylarsen.xyz` and `xhousebreakx.org`, including `grafana.xhousebreakx.org` → `192.168.1.161`. Annotate a Service, Ingress, or Istio Gateway/VirtualService with `external-dns.roylarsen.xyz/enabled: "true"` plus `external-dns.alpha.kubernetes.io/hostname`. Existing records are managed by Terraform in `tf/cloudflare.tf`.
 
