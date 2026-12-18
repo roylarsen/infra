@@ -213,7 +213,7 @@ In `roylarsen/infra`:
   DigitalOcean provider were removed, and the DigitalOcean zones were deleted.
   `tastefuldinosaurerotica.com` intentionally remains in DigitalOcean.
 - **Credentials:** a prior audit noted sensitive artifacts in the old infra
-  `main` history and recommended rotating the DigitalOcean DNS token. Nothing in
-  the cluster uses a DigitalOcean token any more, but the token should still be
-  rotated. No credential values are recorded here. Keep the SOPS age private
-  key backed up.
+  `main` history and recommended rotating the DigitalOcean DNS token.
+  ~~Rotate it.~~ **Done 2026-12-18:** the DigitalOcean tokens were revoked
+  (the old token returns 401); nothing uses one any more. Still open: back up
+  the SOPS age private key.
