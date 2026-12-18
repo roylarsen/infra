@@ -10,10 +10,10 @@ spec:
       name: letsencrypt-prod-account-key
     solvers:
     - dns01:
-        digitalocean:
-          tokenSecretRef:
-            name: digitalocean-dns-token
-            key: access-token
+        cloudflare:
+          apiTokenSecretRef:
+            name: cloudflare-dns-token
+            key: api-token
 ---
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
@@ -27,7 +27,7 @@ spec:
       name: letsencrypt-staging-account-key
     solvers:
     - dns01:
-        digitalocean:
-          tokenSecretRef:
-            name: digitalocean-dns-token
-            key: access-token
+        cloudflare:
+          apiTokenSecretRef:
+            name: cloudflare-dns-token
+            key: api-token

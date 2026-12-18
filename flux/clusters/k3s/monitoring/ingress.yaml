@@ -5,6 +5,7 @@ metadata:
   namespace: istio-system
   annotations:
     external-dns.alpha.kubernetes.io/target: 192.168.1.161
+    external-dns.roylarsen.xyz/enabled: "true"
 spec:
   selector:
     istio: ingressgateway

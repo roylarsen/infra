@@ -1,5 +1,4 @@
-# Second external-dns instance: Cloudflare zone roylarsen.xyz.
-# The DigitalOcean instance in ../external-dns still owns xhousebreakx.org.
+# external-dns for the Cloudflare zones roylarsen.xyz and xhousebreakx.org.
 # Records already managed by Terraform (tf/cloudflare.tf) are left alone:
 # upsert-only never deletes, the TXT registry only claims records it created,
 # and the annotation filter means only resources that opt in are considered.
@@ -7,6 +6,15 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: external-dns-cloudflare
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: external-dns
+  namespace: external-dns-cloudflare
+spec:
+  interval: 1h
+  url: https://kubernetes-sigs.github.io/external-dns
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -22,7 +30,6 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: external-dns
-        namespace: external-dns
   values:
     provider:
       name: cloudflare
@@ -34,6 +41,7 @@ spec:
             key: CF_API_TOKEN
     domainFilters:
       - roylarsen.xyz
+      - xhousebreakx.org
     sources:
       - service
       - ingress
