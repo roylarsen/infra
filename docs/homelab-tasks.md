@@ -24,8 +24,6 @@ Started from the November 2026 Copilot handoff (formerly
 - **Stale annotation:** the `istio-ingressgateway` Service still carries
   `external-dns.alpha.kubernetes.io/hostname: grafana.xhousebreakx.org`. It is
   ignored (no opt-in annotation); remove it from `flux/clusters/k3s/istio`.
-- **Local token files are world-readable.** `chmod 600` the Cloudflare and
-  GitHub token files in `$HOME`, and delete the dead `~/.dotoken`.
 - **Stale local branches** in the infra clone: `new-k3s`, `old-main-backup`.
 
 ## Projects
@@ -86,6 +84,8 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-18:** Token files in `$HOME` (`.github_pat`, `.cfroylarsen.xyz`,
+  `.prox`, `.dep-token`) set to mode 600. `~/.dotoken` was already gone.
 - **2026-12-18:** `~/.prox` now points `PM_API_URL` at
   `technodrome.xhousebreakx.org`, matching the Proxmox certificate.
 - **2026-12-18:** Credentials. The DigitalOcean tokens were revoked; nothing
