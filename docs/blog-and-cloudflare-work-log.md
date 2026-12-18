@@ -215,5 +215,5 @@ In `roylarsen/infra`:
 - **Credentials:** a prior audit noted sensitive artifacts in the old infra
   `main` history and recommended rotating the DigitalOcean DNS token.
   ~~Rotate it.~~ **Done 2026-12-18:** the DigitalOcean tokens were revoked
-  (the old token returns 401); nothing uses one any more. Still open: back up
-  the SOPS age private key.
+  (the old token returns 401); nothing uses one any more. The SOPS age
+  private key is backed up off-machine (2026-12-18).
