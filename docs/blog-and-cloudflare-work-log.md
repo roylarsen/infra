@@ -186,11 +186,12 @@ In `roylarsen/infra`:
 - **Image deployment is not fully automated.** GitHub Actions publishes the
   image; the Deployment's SHA still has to be changed in the infra repo.
   Flux image automation controllers and image policies have not been set up.
-- **External-dns still uses DigitalOcean.** It is configured for
-  `xhousebreakx.org`, not Cloudflare. The existing Cloudflare SOPS Secret is a
-  Tunnel connector token, not a DNS API token, and cannot be reused for
-  external-dns. Cloudflare automation would need a separate scoped API token
-  and provider configuration.
+- ~~**External-dns still uses DigitalOcean.**~~ **Done 2026-12-18.** A second
+  instance, `external-dns-cloudflare`, manages `roylarsen.xyz` with a token
+  scoped to that zone (`cc6763c`). It is upsert-only and acts only on
+  resources annotated `external-dns.roylarsen.xyz/enabled: "true"`, so
+  Terraform-managed records are untouched. The DigitalOcean instance still
+  owns `xhousebreakx.org`.
 - ~~**Nginx security update needs review.**~~ **Done 2026-12-17.** The
   `nginxinc/nginx-unprivileged` repo stopped publishing at 1.31.7; the image
   moved to `nginx/nginx-unprivileged`. roylarsen.xyz PR #38 switched the base

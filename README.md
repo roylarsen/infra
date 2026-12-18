@@ -116,4 +116,5 @@ Flux decrypts SOPS-encrypted manifests using the `sops-age` secret in `flux-syst
 - **Certificates:** Let's Encrypt issues certificates via DNS-01 (e.g. `grafana-tls` for `grafana.xhousebreakx.org` in `istio-system`).
 - **Istio Ingress:** An Istio `Gateway` terminates TLS on port 443 with HTTP->HTTPS redirection on port 80. A `VirtualService` routes `grafana.xhousebreakx.org` to Grafana (`kube-prometheus-stack-grafana:80`).
 - **DNS:** `external-dns` manages the `grafana.xhousebreakx.org` A record pointing to the Istio Ingress Gateway LoadBalancer IP (`192.168.1.161`).
+- **DNS (Cloudflare):** `external-dns-cloudflare` manages opt-in records in `roylarsen.xyz`. Annotate a Service, Ingress, or Istio Gateway/VirtualService with `external-dns.roylarsen.xyz/enabled: "true"` plus `external-dns.alpha.kubernetes.io/hostname`. Existing records are managed by Terraform in `tf/cloudflare.tf`.
 
