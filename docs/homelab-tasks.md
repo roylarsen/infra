@@ -10,10 +10,6 @@ Started from the November 2026 Copilot handoff (formerly
 
 ## Open
 
-- **Terraform drift on the k3s agent VMs.** `terraform plan` in `tf/` wants
-  in-place changes to `proxmox_vm_qemu.agent[0..1]` (`vm_state`,
-  `startup_shutdown`, computed IP/SSH fields). Investigate before any full
-  apply; until then apply with `-target`.
 - **Terraform plans need `TF_VAR_github_token`** (or `bootstrap_flux=false`);
   otherwise the `flux_bootstrap` precondition fails.
 - **Istio is on 1.30.5**, the last release published to the retired Google
@@ -92,6 +88,10 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-20:** Node memory raised to 5 GiB (5120 MiB). New `tf/storage.tf`
+  installs `open-iscsi` and `nfs-common` and enables `iscsid` on every node,
+  ready for synology-csi or csi-driver-nfs. `vm_state` and `startup_shutdown`
+  are pinned in `tf/main.tf`, which clears the VM drift.
 - **2026-12-18:** Removed the stale `external-dns.alpha.kubernetes.io/hostname`
   annotation from the `istio-ingressgateway` Service values.
 - **2026-12-18:** Stale branches deleted: `new-k3s` (local and GitHub) and

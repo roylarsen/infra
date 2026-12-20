@@ -46,7 +46,15 @@ resource "proxmox_vm_qemu" "server" {
   nameserver   = var.nameserver
   searchdomain = ""
 
-  boot = "order=scsi0"
+  boot     = "order=scsi0"
+  vm_state = "running"
+
+  # Proxmox's defaults; set so plans don't try to clear them.
+  startup_shutdown {
+    order            = -1
+    shutdown_timeout = -1
+    startup_delay    = -1
+  }
 
   network {
     id     = 0
@@ -130,7 +138,15 @@ resource "proxmox_vm_qemu" "agent" {
   nameserver   = var.nameserver
   searchdomain = ""
 
-  boot = "order=scsi0"
+  boot     = "order=scsi0"
+  vm_state = "running"
+
+  # Proxmox's defaults; set so plans don't try to clear them.
+  startup_shutdown {
+    order            = -1
+    shutdown_timeout = -1
+    startup_delay    = -1
+  }
 
   network {
     id     = 0
