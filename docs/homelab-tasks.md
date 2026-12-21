@@ -44,8 +44,10 @@ Larger pieces of work. Each is a stub until it's planned.
 - **Running** since 2026-12-21: see Done. Web at https://git.xhousebreakx.org,
   SSH at `git@git-ssh.xhousebreakx.org` (LAN only). Admin login in
   `~/.forgejo-admin`: move it to a password manager, then delete the file.
-- **Follow-ups:** Forgejo Actions runner; pull mirrors of the GitHub repos
-  (Flux stays on GitHub).
+- **Actions runner** `k3s-runner` (instance-wide) in `forgejo-runner`; see Done.
+  Registry pushes from workflows need a token with `write:package` stored as an
+  Actions secret: the automatic job token can't write packages.
+- **Follow-up:** pull mirrors of the GitHub repos (Flux stays on GitHub).
 
 ### Remote Terraform state
 
@@ -70,6 +72,9 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Decisions and accepted risks
 
+- **The Forgejo runner uses privileged Docker-in-Docker**, so a workflow can
+  take over the node it runs on. Accepted: only you can push to Forgejo, and
+  it's needed for container builds. Pin third-party actions to versions.
 - **The blog depends on the homelab.** A home network, cluster or tunnel outage
   takes the blog down. Accepted; there is no rollback host.
 - **Private IPs in public DNS.** `xhousebreakx.org` publishes 192.168.1.x
@@ -87,6 +92,13 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-21:** Forgejo Actions runner (`flux/clusters/k3s/forgejo-runner`,
+  forgejo-runner 13.3.0 + privileged `docker:29.10.2-dind`, capacity 1, 30Gi
+  iSCSI volume for the Docker layer cache and `actions/cache`). Registered offline
+  with a shared secret in OpenBao (`secret/forgejo/runner`); ESO renders the
+  runner config. Actions enabled in Forgejo (`DEFAULT_ACTIONS_URL`
+  data.forgejo.org). Tested: checkout, `docker build`, registry login;
+  restart keeps the same runner.
 - **2026-12-21:** Blog Grafana dashboard "Blog" (uid `blog`,
   `flux/clusters/k3s/blag/dashboards/blog.json`): nginx, Cloudflare tunnel
   (requests, status codes, 5xx share, tunnel connections) and pod panels.
