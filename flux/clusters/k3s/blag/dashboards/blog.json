@@ -246,8 +246,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "count by (image) (kube_pod_container_info{namespace=\"blag\",container=\"blag\"})",
-          "legendFormat": "{{image}}"
+          "expr": "count by (image_spec) (kube_pod_container_info{namespace=\"blag\",container=\"blag\"})",
+          "legendFormat": "{{image_spec}}"
         }
       ],
       "fieldConfig": {
@@ -451,7 +451,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rate(cloudflared_tunnel_response_by_code{namespace=\"cloudflared\",status_code=~\"5..\"}[$__rate_interval])) / clamp_min(sum(rate(cloudflared_tunnel_total_requests{namespace=\"cloudflared\"}[$__rate_interval])), 1e-9)",
+          "expr": "(sum(rate(cloudflared_tunnel_response_by_code{namespace=\"cloudflared\",status_code=~\"5..\"}[$__rate_interval])) or vector(0)) / clamp_min(sum(rate(cloudflared_tunnel_total_requests{namespace=\"cloudflared\"}[$__rate_interval])), 1e-9)",
           "legendFormat": "5xx share"
         }
       ],
