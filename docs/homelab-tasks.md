@@ -30,15 +30,12 @@ Larger pieces of work. Each is a stub until it's planned.
 ### Enabling PVCs in k8s
 
 - **Goal:** persistent volumes that survive a pod moving to another node.
-- **Today:** only k3s's built-in `local-path` StorageClass exists (the
-  default, with reclaim policy Delete and no volume expansion). Volumes are
-  tied to one node's disk. Prometheus, Alertmanager and Grafana use it.
-- **Available hardware:** a Synology DiskStation and the single-node Proxmox
-  host.
-- **To decide:** the backend (Synology over NFS with csi-driver-nfs, Synology
-  over iSCSI with synology-csi, or Proxmox CSI), whether node disks need to grow from 20 GiB, backups, and
-  whether to make it the default and migrate the monitoring volumes.
-- Forgejo and OpenBao both need this, so it comes first.
+- **Done:** both backends run on krang (the DiskStation):
+  `synology-csi-iscsi-retain` / `-delete` (iSCSI, ReadWriteOnce, for databases)
+  and `synology-nfs` (NFS, ReadWriteMany, for bulk/shared data).
+- **Left:** decide whether a krang class becomes the default instead of
+  `local-path`; migrate the monitoring volumes (Prometheus, Alertmanager,
+  Grafana) off `local-path`; set up snapshots/Hyper Backup on krang.
 
 ### OpenBao hosting
 
