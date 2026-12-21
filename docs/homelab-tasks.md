@@ -12,9 +12,6 @@ Started from the November 2026 Copilot handoff (formerly
 
 - **Terraform plans need `TF_VAR_github_token`** (or `bootstrap_flux=false`);
   otherwise the `flux_bootstrap` precondition fails.
-- **Istio is on 1.30.5**, the last release published to the retired Google
-  registries. Plan an upgrade to 1.31.x (charts from `blob.istio.io`, images
-  from `docker.io/istio`).
 - **No Grafana dashboard for the blog.** nginx metrics (`nginx_up`, request
   counters) are scraped but there is no dashboard.
 
@@ -64,6 +61,8 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Upcoming dates
 
+- **~2027-06:** Istio 1.32 support ends. Upgrade one minor at a time (charts
+  from `blob.istio.io`, images from `docker.io/istio`); read the upgrade notes.
 - **2027-02-09:** `grafana-tls` renews (cert-manager, DNS-01 via Cloudflare).
   Check it goes Ready.
 - **2027-11-06:** the GitHub PAT used by Flux (`flux-system` Secret), Flux
@@ -90,6 +89,10 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-21:** Istio upgraded 1.30.5 → 1.31.6 → 1.32.2 in place
+  (`a56ba91`, `87cf9e5`); 1.30 went EOL 2026-12-17. Gateway sites, Prometheus
+  targets and DNS checked after each hop. A reconcile of `istio` briefly shows
+  dependents as "dependency not ready"; reconcile them in order to clear it.
 - **2026-12-21:** Forgejo 15.0.14 deployed (`flux/clusters/k3s/forgejo`, chart
   17.3.5 from `oci://code.forgejo.org/forgejo-helm`): SQLite on a 10Gi
   `synology-csi-iscsi-retain` volume, one replica, registration off and sign-in
