@@ -165,6 +165,12 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ### Gotchas
 
+- **Changing VM memory/CPU reboots the VM** (no memory hotplug). Roll one node
+  at a time: drain, `terraform apply -target=<one VM>`, wait Ready, uncordon.
+  `-target` pulls in dependencies: any `proxmox_vm_qemu.agent[N]` also takes
+  `proxmox_vm_qemu.server` (`depends_on`), and `null_resource.storage_prereqs`
+  takes every VM. Do the server first, on its own, so later agent targets
+  find nothing left to change on it.
 - Terraform state in `tf/` is local, gitignored and contains the k3s join
   token. Keep it private and backed up.
 - The Proxmox certificate only matches `technodrome.xhousebreakx.org`. With
