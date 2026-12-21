@@ -34,12 +34,14 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ### OpenBao hosting
 
-- **Goal:** run OpenBao in the cluster for secrets.
-- **To decide:** storage (integrated Raft on PVCs), how unseal keys are
-  handled, how it's exposed (internal only via Istio, or through the tunnel),
-  TLS through cert-manager, and whether it replaces or sits alongside
-  SOPS/age (for example via External Secrets Operator).
-- Depends on: enabling PVCs.
+- **Running** since 2026-12-21: see Done. UI/API at https://vault.xhousebreakx.org
+  (LAN only).
+- **Left:** move `~/.openbao-init.json` (5 recovery keys, threshold 3; root
+  token already revoked) and `~/.openbao-admin` into a password manager, then
+  delete both files. Back up the age key and know that the unseal key is in
+  `flux/clusters/k3s/openbao/unseal-key.sops.yaml`.
+- **Follow-up:** External Secrets Operator, and moving app secrets from SOPS to
+  OpenBao. SOPS stays for bootstrap (Flux, the age key, the unseal key).
 
 ### Forgejo hosting
 
@@ -88,6 +90,16 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-21:** OpenBao 2.7.4 deployed (`flux/clusters/k3s/openbao`, chart
+  0.30.9): 1 replica, Raft storage on `synology-csi-iscsi-retain`, static-key
+  auto-unseal from a SOPS Secret, listener TLS from a private cert-manager CA
+  (`openbao-ca` ClusterIssuer), Istio gateway with Let's Encrypt at
+  `vault.xhousebreakx.org`. Configured: KV v2 at `secret/`, Kubernetes and
+  userpass auth, `admin` user, stdout audit log (declared in the server config).
+  Daily Raft snapshots to krang NFS (`openbao-snapshots`, 14 days), restore
+  tested. ServiceMonitor, alerts (`OpenBaoSealed`, `OpenBaoDown`,
+  `OpenBaoUnhealthy`) and a Grafana dashboard. Moved between nodes and came back
+  unsealed on its own.
 - **2026-12-21:** Monitoring volumes (Prometheus, Alertmanager, Grafana)
   moved from `local-path` to `synology-csi-iscsi-delete` with their data. The
   old local-path PVs were kept (Retain, Released) as a fallback; delete them
@@ -165,6 +177,10 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ### Gotchas
 
+- **OpenBao config changes need a pod restart.** The chart doesn't roll the
+  pod when `openbao-config` changes; `kubectl delete pod -n openbao openbao-0`
+  after Flux applies it (wait ~1 min for the ConfigMap to reach the pod first).
+  Audit devices can only be declared in that config, not via the API.
 - **Changing VM memory/CPU reboots the VM** (no memory hotplug). Roll one node
   at a time: drain, `terraform apply -target=<one VM>`, wait Ready, uncordon.
   `-target` pulls in dependencies: any `proxmox_vm_qemu.agent[N]` also takes
