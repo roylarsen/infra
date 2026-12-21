@@ -93,6 +93,11 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-20:** synology-csi deployed (`flux/clusters/k3s/synology-csi`,
+  chart 0.11.3, driver v1.3.1). StorageClasses `synology-csi-iscsi-retain` and
+  `synology-csi-iscsi-delete` create iSCSI LUNs on krang `/volume1`. Tested
+  with a 1 GiB PVC: bound, mounted, written, deleted cleanly. `local-path` is
+  still the default class.
 - **2026-12-20:** Node memory raised to 5 GiB (5120 MiB). New `tf/storage.tf`
   installs `open-iscsi` and `nfs-common` and enables `iscsid` on every node,
   ready for synology-csi or csi-driver-nfs. `vm_state` and `startup_shutdown`
