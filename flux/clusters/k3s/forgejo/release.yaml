@@ -94,3 +94,6 @@ spec:
           REQUIRE_SIGNIN_VIEW: true
         security:
           INSTALL_LOCK: true
+        actions:
+          ENABLED: true
+          DEFAULT_ACTIONS_URL: https://data.forgejo.org

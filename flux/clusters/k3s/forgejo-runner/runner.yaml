@@ -1,0 +1,120 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: forgejo-runner
+---
+# Docker's layer cache and the actions/cache store; survives restarts.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: forgejo-runner-data
+  namespace: forgejo-runner
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: synology-csi-iscsi-delete
+  resources:
+    requests:
+      storage: 30Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forgejo-runner
+  namespace: forgejo-runner
+  labels:
+    app: forgejo-runner
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: forgejo-runner
+  template:
+    metadata:
+      labels:
+        app: forgejo-runner
+    spec:
+      automountServiceAccountToken: false
+      initContainers:
+        - name: prepare-data
+          image: busybox:1.37
+          command: ["sh", "-c", "mkdir -p /data/docker /data/cache && chown 1000:1000 /data/cache"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            limits:
+              memory: 32Mi
+      containers:
+        - name: runner
+          image: code.forgejo.org/forgejo/runner:13.3.0
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              while ! nc -z localhost 2376 </dev/null; do echo 'waiting for docker daemon...'; sleep 5; done
+              exec forgejo-runner --config /config/config.yml daemon
+          workingDir: /work
+          env:
+            - name: DOCKER_HOST
+              value: tcp://localhost:2376
+            - name: DOCKER_TLS_VERIFY
+              value: "1"
+            - name: DOCKER_CERT_PATH
+              value: /certs/client
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: certs
+              mountPath: /certs
+              readOnly: true
+            - name: work
+              mountPath: /work
+            - name: data
+              mountPath: /cache
+              subPath: cache
+        # Privileged Docker-in-Docker: accepted risk, see docs/homelab-tasks.md.
+        - name: dind
+          image: docker:29.10.2-dind
+          env:
+            - name: DOCKER_TLS_CERTDIR
+              value: /certs
+          securityContext:
+            privileged: true
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 5Gi
+          volumeMounts:
+            - name: certs
+              mountPath: /certs
+            - name: data
+              mountPath: /var/lib/docker
+              subPath: docker
+      volumes:
+        - name: config
+          secret:
+            secretName: forgejo-runner-config
+        - name: certs
+          emptyDir: {}
+        - name: work
+          emptyDir: {}
+        - name: data
+          persistentVolumeClaim:
+            claimName: forgejo-runner-data
