@@ -1,0 +1,99 @@
+# OpenBao: single replica on integrated Raft storage (scale to 3 later by
+# raising server.ha.replicas). Auto-unseals with a static key from the
+# openbao-unseal Secret (unseal-key.sops.yaml). UI/API at
+# https://vault.xhousebreakx.org via the Istio gateway (ingress.yaml).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openbao
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: openbao
+  namespace: openbao
+spec:
+  interval: 1h
+  url: https://openbao.github.io/openbao-helm
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openbao
+  namespace: openbao
+spec:
+  interval: 1h
+  # The pod only reports Ready once OpenBao is initialized, so don't block on it.
+  install:
+    disableWait: true
+  upgrade:
+    disableWait: true
+  chart:
+    spec:
+      chart: openbao
+      version: 0.30.9
+      sourceRef:
+        kind: HelmRepository
+        name: openbao
+  values:
+    global:
+      tlsDisable: false
+    injector:
+      enabled: false
+    ui:
+      enabled: true
+    server:
+      dataStorage:
+        enabled: true
+        size: 2Gi
+        storageClass: synology-csi-iscsi-retain
+      extraEnvironmentVars:
+        BAO_CACERT: /openbao/tls/ca.crt
+      volumes:
+        - name: tls
+          secret:
+            secretName: openbao-server-tls
+        - name: unseal
+          secret:
+            secretName: openbao-unseal
+      volumeMounts:
+        - name: tls
+          mountPath: /openbao/tls
+          readOnly: true
+        - name: unseal
+          mountPath: /openbao/unseal
+          readOnly: true
+      ha:
+        enabled: true
+        replicas: 1
+        raft:
+          enabled: true
+          setNodeId: true
+          config: |
+            ui = true
+
+            listener "tcp" {
+              address         = "[::]:8200"
+              cluster_address = "[::]:8201"
+              tls_cert_file   = "/openbao/tls/tls.crt"
+              tls_key_file    = "/openbao/tls/tls.key"
+              telemetry {
+                unauthenticated_metrics_access = true
+              }
+            }
+
+            storage "raft" {
+              path = "/openbao/data"
+            }
+
+            seal "static" {
+              current_key_id = "20261221-1"
+              current_key    = "file:///openbao/unseal/unseal.key"
+            }
+
+            telemetry {
+              prometheus_retention_time = "30s"
+              disable_hostname          = true
+            }
+
+            service_registration "kubernetes" {}

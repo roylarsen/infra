@@ -1,0 +1,73 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: vault-tls
+  namespace: istio-system
+spec:
+  secretName: vault-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - vault.xhousebreakx.org
+---
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: vault-gateway
+  namespace: istio-system
+  annotations:
+    external-dns.alpha.kubernetes.io/target: 192.168.1.161
+    external-dns.roylarsen.xyz/enabled: "true"
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+  - port:
+      number: 80
+      name: http
+      protocol: HTTP
+    hosts:
+    - vault.xhousebreakx.org
+    tls:
+      httpsRedirect: true
+  - port:
+      number: 443
+      name: https
+      protocol: HTTPS
+    hosts:
+    - vault.xhousebreakx.org
+    tls:
+      mode: SIMPLE
+      credentialName: vault-tls
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: vault
+  namespace: openbao
+spec:
+  hosts:
+  - vault.xhousebreakx.org
+  gateways:
+  - istio-system/vault-gateway
+  http:
+  - route:
+    - destination:
+        host: openbao-active.openbao.svc.cluster.local
+        port:
+          number: 8200
+---
+# The gateway re-encrypts to OpenBao and verifies it against openbao-ca.
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: openbao
+  namespace: istio-system
+spec:
+  host: openbao-active.openbao.svc.cluster.local
+  trafficPolicy:
+    tls:
+      mode: SIMPLE
+      credentialName: openbao-upstream-ca
+      sni: openbao-active.openbao.svc

@@ -1,0 +1,25 @@
+# Static seal key for OpenBao (32 random bytes). Losing it, or the age key,
+# makes the OpenBao data unrecoverable: keep a copy with the recovery keys.
+apiVersion: v1
+kind: Secret
+metadata:
+    name: openbao-unseal
+    namespace: openbao
+type: Opaque
+data:
+    unseal.key: ENC[AES256_GCM,data:F2gf+JWWhgAW+p3k6tgJjxcpLE6KTgH2B20TGR5nYDzZOJxFZUJ2C5JyQ88=,iv:PxsQGWEuM3wEp4A/ZpsTc66vVwTOhbSHU5usNXRTIt8=,tag:A89u7N1ZvawCpyZGx2JyPA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBlT0doY2diWm5KUjRKbVNr
+            ME9Ga3QrdC9wU1UrRGJUaFRqN3RMV3RJMlZJCklKU1JUcjgzRzVkSE1FR3pldjdB
+            cytPTkVIS3VYb2EwYkJwbzVvN1FuQ1kKLS0tIEZMazRHNk9OdGYzVDA2T2JURzd1
+            U1c5NmxOU0dhbkpNNjk2QlJMcWVueGsKxlVbUSDG1E8ma6u/GA5V2O42Og/A8Qbx
+            4jEj1JzBSRzVx5sQLshVxHkGjgbWNKZyoOfCt6iua55wvjnxkFtH2Q==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1udfy4gxq8x8am8evcpvv9gk76zy2wldgdr7cyc09pxhp9tmtxslslttnr8
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-21T06:19:44Z"
+    mac: ENC[AES256_GCM,data:hmQTPWjwNcu9vdreUs8TSYb2137kDgFLrUcQHAXdVQF8C41FsfHmWR84pLeTMe7VRwyKBsD1ZR3IbsNArM2Ehp8zmorP+Ce/mjM/+nULRts+H/aLYFfRnz9JNfqGkJIPQk/+1NXlHgZpuvE1qAh1PERhVfXKnW3DVINSiLm7ceg=,iv:A8+dQiqd34ACP/YHtLuOBrtQHhlkr0t4euusJdObdnc=,tag:7cz+Itx0c1BNAanDR+XRMw==,type:str]
+    version: 3.13.3
