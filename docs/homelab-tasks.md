@@ -46,12 +46,11 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ### Forgejo hosting
 
-- **Goal:** self-host Git with Forgejo.
-- **To decide:** the database (SQLite or PostgreSQL), storage for
-  repositories and LFS, the hostname and exposure (tunnel or internal), SSH
-  access, CI with Forgejo Actions runners, backups, and whether to mirror or
-  move repos from GitHub. Moving `infra` would also mean re-pointing Flux.
-- Depends on: enabling PVCs. It could use OpenBao for its secrets.
+- **Running** since 2026-12-21: see Done. Web at https://git.xhousebreakx.org,
+  SSH at `git@git-ssh.xhousebreakx.org` (LAN only). Admin login in
+  `~/.forgejo-admin`: move it to a password manager, then delete the file.
+- **Follow-ups:** Forgejo Actions runner; pull mirrors of the GitHub repos
+  (Flux stays on GitHub).
 
 ### Remote Terraform state
 
@@ -91,6 +90,15 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-21:** Forgejo 15.0.14 deployed (`flux/clusters/k3s/forgejo`, chart
+  17.3.5 from `oci://code.forgejo.org/forgejo-helm`): SQLite on a 10Gi
+  `synology-csi-iscsi-retain` volume, one replica, registration off and sign-in
+  required. Web via the Istio gateway (`git-tls` from Let's Encrypt; `/metrics`
+  blocked there). SSH on MetalLB 192.168.1.162 with an external-dns record.
+  Admin login and `SECRET_KEY`/`INTERNAL_TOKEN`/`JWT_SECRET` come from
+  OpenBao (`secret/forgejo/*`) via ESO. Daily `forgejo dump` to krang NFS
+  (`forgejo-backups`, 14 days). Tested: SSH push, HTTPS clone, backup, moving
+  to another node.
 - **2026-12-21:** External Secrets Operator 2.15.0 deployed
   (`flux/clusters/k3s/external-secrets`) with ClusterSecretStore `openbao`
   (`flux/clusters/k3s/external-secrets-config`): KV v2 mount `secret`, Kubernetes
