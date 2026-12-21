@@ -97,8 +97,8 @@ Larger pieces of work. Each is a stub until it's planned.
   iSCSI volume for the Docker layer cache and `actions/cache`). Registered offline
   with a shared secret in OpenBao (`secret/forgejo/runner`); ESO renders the
   runner config. Actions enabled in Forgejo (`DEFAULT_ACTIONS_URL`
-  data.forgejo.org). Tested: checkout, `docker build`, registry login;
-  restart keeps the same runner.
+  data.forgejo.org). Tested: checkout, `docker build`, push to the Forgejo
+  registry with a `write:package` token; restart keeps the same runner.
 - **2026-12-21:** Blog Grafana dashboard "Blog" (uid `blog`,
   `flux/clusters/k3s/blag/dashboards/blog.json`): nginx, Cloudflare tunnel
   (requests, status codes, 5xx share, tunnel connections) and pod panels.
