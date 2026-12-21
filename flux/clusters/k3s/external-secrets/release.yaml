@@ -1,0 +1,41 @@
+# External Secrets Operator: syncs OpenBao values into Kubernetes Secrets.
+# The OpenBao connection (ClusterSecretStore) is in ../external-secrets-config.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: external-secrets
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: external-secrets
+  namespace: external-secrets
+spec:
+  interval: 1h
+  url: https://charts.external-secrets.io
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: external-secrets
+  namespace: external-secrets
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: external-secrets
+      # 3.0.0 was released 2026-12-18; stay on 2.x until it has a patch release.
+      version: 2.15.0
+      sourceRef:
+        kind: HelmRepository
+        name: external-secrets
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
+  values:
+    installCRDs: true
+    serviceMonitor:
+      enabled: true
+      additionalLabels:
+        release: kube-prometheus-stack
