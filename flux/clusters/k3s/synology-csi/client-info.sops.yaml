@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: synology-csi-client-info
+    namespace: synology-csi
+type: Opaque
+stringData:
+    client-info.yaml: ENC[AES256_GCM,data:DyLGIzPakoy2Yx6byFR+HMB2nx3xgOVW2MIAqIC0pYoLZnpiyVfKtWtGwcmsZeDfDvvPkTZjhM6euRGMtaH3MCeUt84FTwPPovzrY5ETuA98PNuRpg4p4vaiTdEdFoWNapGqF/3l3Gx9ThVFFvacTUWbk7UxIXfp0N1L8Tc9gQwXYu/VdDgDX5ql2nJTFcZ7S9Ma5UT+sc4glNC1ohFsnVRkP1likClSdcadPF9m01+B1GzX97Pg7B5qBZ6jl+LNP4GrwxovFwJ6uI/mrxSs81i04TZqnGNxFp4=,iv:xopQzDEaYZExwGFDAO/NNK9a3+L+P7Qz7ANUBtOwBYc=,tag:y8hkLMXxvGx2GzhCMJuUNg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBrZGtGQk9uUGtIenh0ektw
+            UlRUaVhKTldTaTlUSjlxa3Y5TmdPeUpGZm1ZClJjVUxLb3J5Yi9EODdVaTk2cGRh
+            a1I4c0t5UzlhRFYvT3pkUGVqUWFJUnMKLS0tIDNINStrVnYvQzRTcWNnSjZPRU1M
+            QmtxYnJXeS9zNzBvK0NsRVE5K2NDZG8KxUx2Ue6HuORUl/Qd8sGsi+qhyOdlZ+iI
+            JMYoabRFFtVg9jQCeVF1NHeccJxpAKEI6s8dsyFuKHky3Sl0LFowKw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1udfy4gxq8x8am8evcpvv9gk76zy2wldgdr7cyc09pxhp9tmtxslslttnr8
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-21T05:31:53Z"
+    mac: ENC[AES256_GCM,data:p1kxwlL1hD5pldnWVjTgYZRXuGJ4fGQlO6vy1Z4JsRCX1qkxBYq93OiuRkNNAaZwOswzAB6m+e7tzJDj4ulrffA5a4msUqt6XBvVp37T76cDdT3lUFNrhJDfH7zedV3ZwIPJq+OPofcXskiuxkgFBXBIlYQrhPvM8EQH849Kqyw=,iv:6R7fOUDubnRT5TyybNMGhtoWVO17DJd3veWcH0QqUjs=,tag:4Wqz9i6VxltL1ADk6XkIlQ==,type:str]
+    version: 3.13.3
