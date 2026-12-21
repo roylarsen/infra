@@ -28,8 +28,9 @@ Larger pieces of work. Each is a stub until it's planned.
 - **Done:** both backends run on krang (the DiskStation):
   `synology-csi-iscsi-retain` / `-delete` (iSCSI, ReadWriteOnce, for databases)
   and `synology-nfs` (NFS, ReadWriteMany, for bulk/shared data).
-- **Left:** decide whether a krang class becomes the default instead of
-  `local-path`; migrate the monitoring volumes (Prometheus, Alertmanager,
+- **Default class:** `synology-csi-iscsi-delete`. k3s no longer manages
+  `local-path` (a `.skip` file from `tf/storage.tf`); Flux owns it, not default.
+- **Left:** migrate the monitoring volumes (Prometheus, Alertmanager,
   Grafana) off `local-path`; set up snapshots/Hyper Backup on krang.
 
 ### OpenBao hosting

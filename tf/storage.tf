@@ -35,3 +35,26 @@ resource "null_resource" "storage_prereqs" {
     inline = local.storage_prereqs_script
   }
 }
+
+# Stop k3s re-applying its bundled local-path StorageClass (which marks itself
+# the default) on every start. Flux now owns that StorageClass and the default
+# is synology-csi-iscsi-delete (flux/clusters/k3s/synology-csi).
+resource "null_resource" "k3s_skip_local_storage" {
+  triggers = {
+    vm_id = proxmox_vm_qemu.server.id
+  }
+
+  connection {
+    type        = "ssh"
+    host        = local.server_ip
+    user        = var.ci_user
+    private_key = tls_private_key.ssh.private_key_openssh
+    timeout     = "10m"
+  }
+
+  provisioner "remote-exec" {
+    inline = [
+      "sudo touch /var/lib/rancher/k3s/server/manifests/local-storage.yaml.skip",
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+# k3s's bundled local-path StorageClass, taken over from k3s (see
+# tf/storage.tf, k3s_skip_local_storage) so it is no longer the default.
+# Spec matches what k3s created; those fields are immutable.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: local-path
+  annotations:
+    defaultVolumeType: local
+    storageclass.kubernetes.io/is-default-class: "false"
+provisioner: rancher.io/local-path
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer

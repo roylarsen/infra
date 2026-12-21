@@ -36,7 +36,7 @@ spec:
       create: false
       name: synology-csi-client-info
     # Classes: synology-csi-iscsi-retain and synology-csi-iscsi-delete.
-    # local-path stays the default class for now.
+    # iscsi-delete is the cluster default (see local-path-storageclass.yaml).
     storageClasses:
       iscsi-retain:
         reclaimPolicy: Retain
@@ -46,6 +46,7 @@ spec:
           fsType: ext4
       iscsi-delete:
         reclaimPolicy: Delete
+        isDefault: "true"
         test: false
         parameters:
           dsm: krang.xhousebreakx.local
