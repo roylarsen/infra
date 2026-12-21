@@ -42,6 +42,46 @@ spec:
       enabled: false
     ui:
       enabled: true
+    serverTelemetry:
+      serviceMonitor:
+        enabled: true
+        selectors:
+          release: kube-prometheus-stack
+        tlsConfig:
+          ca:
+            secret:
+              name: openbao-server-tls
+              key: ca.crt
+          serverName: openbao-active.openbao.svc
+      prometheusRules:
+        enabled: true
+        selectors:
+          release: kube-prometheus-stack
+        rules:
+          - alert: OpenBaoSealed
+            expr: vault_core_unsealed == 0
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: OpenBao is sealed
+          - alert: OpenBaoDown
+            expr: absent(up{namespace="openbao", service="openbao-active"} == 1)
+            for: 10m
+            labels:
+              severity: critical
+            annotations:
+              summary: OpenBao metrics are not being scraped (pod down or sealed)
+          - alert: OpenBaoUnhealthy
+            expr: vault_autopilot_healthy == 0
+            for: 10m
+            labels:
+              severity: warning
+            annotations:
+              summary: OpenBao Raft autopilot reports unhealthy
+      grafanaDashboard:
+        enabled: true
+        namespace: monitoring
     server:
       dataStorage:
         enabled: true

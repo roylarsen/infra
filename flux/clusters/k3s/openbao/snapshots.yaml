@@ -1,0 +1,76 @@
+# Daily Raft snapshot of OpenBao to krang over NFS, keeping 14 days.
+# Authenticates with Kubernetes auth (role "snapshot", policy "snapshot":
+# read on sys/storage/raft/snapshot only).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openbao-snapshot
+  namespace: openbao
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: openbao-snapshots
+  namespace: openbao
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: synology-nfs
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: openbao-snapshot
+  namespace: openbao
+spec:
+  schedule: "17 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          serviceAccountName: openbao-snapshot
+          restartPolicy: OnFailure
+          securityContext:
+            runAsUser: 100
+            runAsGroup: 1000
+            fsGroup: 1000
+          containers:
+            - name: snapshot
+              image: quay.io/openbao/openbao:2.7.4
+              env:
+                - name: BAO_ADDR
+                  value: https://openbao-active.openbao.svc:8200
+                - name: BAO_CACERT
+                  value: /tls/ca.crt
+              command:
+                - sh
+                - -ec
+                - |
+                  export BAO_TOKEN=$(bao write -field=token auth/kubernetes/login role=snapshot \
+                    jwt=@/var/run/secrets/kubernetes.io/serviceaccount/token)
+                  f=/snapshots/openbao-$(date -u +%Y%m%dT%H%M%SZ).snap
+                  bao operator raft snapshot save "$f"
+                  echo "saved $f ($(wc -c < "$f") bytes)"
+                  find /snapshots -name 'openbao-*.snap' -mtime +14 -print -delete
+              volumeMounts:
+                - name: snapshots
+                  mountPath: /snapshots
+                - name: ca
+                  mountPath: /tls
+                  readOnly: true
+          volumes:
+            - name: snapshots
+              persistentVolumeClaim:
+                claimName: openbao-snapshots
+            - name: ca
+              secret:
+                secretName: openbao-server-tls
+                items:
+                  - key: ca.crt
+                    path: ca.crt
