@@ -12,8 +12,6 @@ Started from the November 2026 Copilot handoff (formerly
 
 - **Terraform plans need `TF_VAR_github_token`** (or `bootstrap_flux=false`);
   otherwise the `flux_bootstrap` precondition fails.
-- **No Grafana dashboard for the blog.** nginx metrics (`nginx_up`, request
-  counters) are scraped but there is no dashboard.
 
 ## Projects
 
@@ -89,6 +87,10 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-21:** Blog Grafana dashboard "Blog" (uid `blog`,
+  `flux/clusters/k3s/blag/dashboards/blog.json`): nginx, Cloudflare tunnel
+  (requests, status codes, 5xx share, tunnel connections) and pod panels.
+  cloudflared metrics are now scraped by a PodMonitor (`fca4690`, `2c9561d`).
 - **2026-12-21:** Istio upgraded 1.30.5 → 1.31.6 → 1.32.2 in place
   (`a56ba91`, `87cf9e5`); 1.30 went EOL 2026-12-17. Gateway sites, Prometheus
   targets and DNS checked after each hop. A reconcile of `istio` briefly shows
