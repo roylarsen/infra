@@ -30,8 +30,7 @@ Larger pieces of work. Each is a stub until it's planned.
   and `synology-nfs` (NFS, ReadWriteMany, for bulk/shared data).
 - **Default class:** `synology-csi-iscsi-delete`. k3s no longer manages
   `local-path` (a `.skip` file from `tf/storage.tf`); Flux owns it, not default.
-- **Left:** migrate the monitoring volumes (Prometheus, Alertmanager,
-  Grafana) off `local-path`; set up snapshots/Hyper Backup on krang.
+- **Left:** set up snapshots/Hyper Backup on krang.
 
 ### OpenBao hosting
 
@@ -89,6 +88,10 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-21:** Monitoring volumes (Prometheus, Alertmanager, Grafana)
+  moved from `local-path` to `synology-csi-iscsi-delete` with their data. The
+  old local-path PVs were kept (Retain, Released) as a fallback; delete them
+  once the new ones are trusted.
 - **2026-12-20:** csi-driver-nfs deployed (`flux/clusters/k3s/csi-driver-nfs`,
   chart 4.13.6). StorageClass `synology-nfs` creates a subdirectory per volume
   under krang `/volume1/k8s` (NFS v4.0; krang refuses 4.1). Deleted volumes are

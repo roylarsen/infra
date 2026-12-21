@@ -55,7 +55,7 @@ spec:
         storageSpec:
           volumeClaimTemplate:
             spec:
-              storageClassName: local-path
+              storageClassName: synology-csi-iscsi-delete
               accessModes: ["ReadWriteOnce"]
               resources:
                 requests:
@@ -65,7 +65,7 @@ spec:
         storage:
           volumeClaimTemplate:
             spec:
-              storageClassName: local-path
+              storageClassName: synology-csi-iscsi-delete
               accessModes: ["ReadWriteOnce"]
               resources:
                 requests:
@@ -83,7 +83,7 @@ spec:
       persistence:
         enabled: true
         type: pvc
-        storageClassName: local-path
+        storageClassName: synology-csi-iscsi-delete
         size: 2Gi
       dashboardProviders:
         dashboardproviders.yaml:
