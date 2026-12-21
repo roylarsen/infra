@@ -3,3 +3,14 @@ kind: Kustomization
 resources:
   - blag.yaml
   - image-automation.yaml
+configMapGenerator:
+  - name: blog-grafana-dashboard
+    namespace: monitoring
+    files:
+      - dashboards/blog.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled

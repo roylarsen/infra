@@ -142,6 +142,7 @@ spec:
   interval: 10m
   dependsOn:
     - name: istio
+    - name: monitoring
   path: ./flux/clusters/k3s/cloudflared
   prune: true
   decryption:
