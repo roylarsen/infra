@@ -17,11 +17,6 @@ Started from the November 2026 Copilot handoff (formerly
   from `docker.io/istio`).
 - **No Grafana dashboard for the blog.** nginx metrics (`nginx_up`, request
   counters) are scraped but there is no dashboard.
-- **synology-csi skips TLS verification.** krang's DSM uses its default
-  self-signed certificate (CN `synology`, CA not served), so
-  `flux/clusters/k3s/synology-csi/client-info.sops.yaml` sets
-  `insecureSkipVerify: true`. Export the Synology CA from DSM and use
-  `tlsCACert` + `tlsServerName: synology`, or give DSM a real certificate.
 
 ## Projects
 
@@ -87,6 +82,9 @@ Larger pieces of work. Each is a stub until it's planned.
 - **Alerts go nowhere.** Alertmanager only has the `null` receiver, so alerts
   (including `FluxResourceNotReady`) are visible only in Prometheus,
   Alertmanager and Grafana. Accepted for now.
+- **synology-csi skips TLS verification.** krang's DSM uses its default
+  self-signed certificate, so the driver sets `insecureSkipVerify: true`.
+  Accepted for the homelab.
 
 ## Done
 
