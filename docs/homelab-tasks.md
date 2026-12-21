@@ -93,6 +93,11 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-20:** csi-driver-nfs deployed (`flux/clusters/k3s/csi-driver-nfs`,
+  chart 4.13.6). StorageClass `synology-nfs` creates a subdirectory per volume
+  under krang `/volume1/k8s` (NFS v4.0; krang refuses 4.1). Deleted volumes are
+  archived on krang as `archived-<pv>`, not removed. Tested ReadWriteMany
+  across two nodes.
 - **2026-12-20:** synology-csi deployed (`flux/clusters/k3s/synology-csi`,
   chart 0.11.3, driver v1.3.1). StorageClasses `synology-csi-iscsi-retain` and
   `synology-csi-iscsi-delete` create iSCSI LUNs on krang `/volume1`. Tested
