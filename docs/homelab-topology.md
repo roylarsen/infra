@@ -46,47 +46,47 @@ flowchart TB
 
     %% Public traffic: only through the tunnel
     internet --> cfdns --> cfedge
-    cloudflared -- "outbound tunnel" --> cfedge
-    cfedge -. "roylarsen.xyz, www, blog, blag" .-> cloudflared --> blag
-    cfedge -. "home, plex" .-> cloudflared --> plex
+    cloudflared -->|"outbound tunnel"| cfedge
+    cfedge -.->|"roylarsen.xyz, www, blog, blag"| cloudflared --> blag
+    cfedge -.->|"home, plex"| cloudflared --> plex
 
     %% LAN traffic: private IPs in public DNS
     lan --> gw
-    lan -- "git SSH" --> forgejo
-    metallb -. "assigns IPs" .-> gw
-    metallb -. "assigns IPs" .-> forgejo
+    lan -->|"git SSH"| forgejo
+    metallb -.->|"assigns IPs"| gw
+    metallb -.->|"assigns IPs"| forgejo
     gw --> grafana
     gw --> openbao
     gw --> forgejo
 
     %% GitOps and automation
-    flux -- "pulls manifests, image updates" --> github
-    extdns -- "records" --> cfdns
-    certmgr -- "DNS-01" --> cfdns
+    flux -->|"pulls manifests, image updates"| github
+    extdns -->|"records"| cfdns
+    certmgr -->|"DNS-01"| cfdns
 
     %% Secrets
-    eso -- "kubernetes auth" --> openbao
-    eso -. "Secrets" .-> forgejo
-    eso -. "Secrets" .-> runner
-    runner -- "jobs, registry pushes" --> forgejo
+    eso -->|"kubernetes auth"| openbao
+    eso -.->|"Secrets"| forgejo
+    eso -.->|"Secrets"| runner
+    runner -->|"jobs, registry pushes"| forgejo
 
     %% Monitoring
-    prom -- "scrapes" --> blag
-    prom -- "scrapes" --> cloudflared
-    prom -- "scrapes" --> openbao
-    prom -- "scrapes" --> forgejo
+    prom -->|"scrapes"| blag
+    prom -->|"scrapes"| cloudflared
+    prom -->|"scrapes"| openbao
+    prom -->|"scrapes"| forgejo
     grafana --> prom
 
     %% Storage
     csi --> iscsi
     csi --> nfs
-    prom -. "PVC" .-> iscsi
-    grafana -. "PVC" .-> iscsi
-    forgejo -. "PVC" .-> iscsi
-    runner -. "PVC: Docker cache" .-> iscsi
-    openbao -. "PVC: Raft" .-> iscsi
-    openbao -. "daily snapshots" .-> nfs
-    forgejo -. "daily dumps" .-> nfs
+    prom -.->|"PVC"| iscsi
+    grafana -.->|"PVC"| iscsi
+    forgejo -.->|"PVC"| iscsi
+    runner -.->|"PVC: Docker cache"| iscsi
+    openbao -.->|"PVC: Raft"| iscsi
+    openbao -.->|"daily snapshots"| nfs
+    forgejo -.->|"daily dumps"| nfs
 ```
 
 ## Notes
