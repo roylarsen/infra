@@ -31,6 +31,10 @@ Larger pieces of work. Each is a stub until it's planned.
 
 - **Running** since 2026-12-21: see Done. UI/API at https://vault.xhousebreakx.org
   (LAN only).
+- **Logins:** use your own userpass user `rlarsen` (admin policy through
+  identity). The bootstrap `admin` user is disabled, not deleted: its logins are
+  bound to `192.0.2.1/32`. To re-enable, run
+  `bao write auth/userpass/users/admin token_bound_cidrs=""`.
 - **Left:** move `~/.openbao-init.json` (5 recovery keys, threshold 3; root
   token already revoked) and `~/.openbao-admin` into a password manager, then
   delete both files. Back up the age key and know that the unseal key is in
