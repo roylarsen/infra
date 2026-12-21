@@ -37,7 +37,7 @@ variable "cores" {
 variable "memory" {
   description = "Memory per VM in MiB"
   type        = number
-  default     = 5120
+  default     = 6144
 }
 
 variable "kvm" {
