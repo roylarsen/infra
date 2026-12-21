@@ -40,8 +40,9 @@ Larger pieces of work. Each is a stub until it's planned.
   token already revoked) and `~/.openbao-admin` into a password manager, then
   delete both files. Back up the age key and know that the unseal key is in
   `flux/clusters/k3s/openbao/unseal-key.sops.yaml`.
-- **Follow-up:** External Secrets Operator, and moving app secrets from SOPS to
-  OpenBao. SOPS stays for bootstrap (Flux, the age key, the unseal key).
+- **Follow-up:** move app secrets from SOPS to OpenBao + ESO (for example the
+  Cloudflare tokens and cloudflared). SOPS stays for bootstrap (Flux, the age
+  key, the OpenBao unseal key).
 
 ### Forgejo hosting
 
@@ -90,6 +91,12 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-21:** External Secrets Operator 2.15.0 deployed
+  (`flux/clusters/k3s/external-secrets`) with ClusterSecretStore `openbao`
+  (`flux/clusters/k3s/external-secrets-config`): KV v2 mount `secret`, Kubernetes
+  auth role `external-secrets`, read-only policy `external-secrets`. The policy
+  and role were created by hand in OpenBao and aren't in Git. Tested with an
+  ExternalSecret syncing a value into a Secret.
 - **2026-12-21:** OpenBao 2.7.4 deployed (`flux/clusters/k3s/openbao`, chart
   0.30.9): 1 replica, Raft storage on `synology-csi-iscsi-retain`, static-key
   auto-unseal from a SOPS Secret, listener TLS from a private cert-manager CA
@@ -177,6 +184,10 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ### Gotchas
 
+- **Using an OpenBao secret in an app:** write it with `bao kv put
+  secret/<app>/<name> key=value`, then add an `ExternalSecret` (store
+  `ClusterSecretStore/openbao`, `remoteRef.key: <app>/<name>`) next to the app
+  in Git. Any namespace can read any path under `secret/` through this store.
 - **OpenBao config changes need a pod restart.** The chart doesn't roll the
   pod when `openbao-config` changes; `kubectl delete pod -n openbao openbao-0`
   after Flux applies it (wait ~1 min for the ConfigMap to reach the pod first).
