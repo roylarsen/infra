@@ -1,5 +1,7 @@
 # xhousebreakx.org moved from DigitalOcean to Cloudflare on 2026-12-18.
-# All records point at private LAN addresses, so they are DNS-only (never proxied).
+# All records here point at private LAN addresses, so they are DNS-only (never
+# proxied). The one public record in the zone, transit-api (proxied through the
+# Cloudflare tunnel), lives in cloudflare.tf.
 # grafana is managed by external-dns, not here.
 data "cloudflare_zone" "lab" {
   filter = {
