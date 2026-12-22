@@ -63,6 +63,33 @@ Larger pieces of work. Each is a stub until it's planned.
   cluster, so state stored only in the cluster won't be there to rebuild it.
 - Depends on: the storage chosen for enabling PVCs (not the PVCs themselves).
 
+### Terraform from Forgejo Actions
+
+- **Goal:** run `tf/` plans and applies from a Forgejo Actions workflow
+  instead of this machine, with credentials from OpenBao rather than local
+  env vars or files.
+- **You:** put the tokens in OpenBao, e.g. under `secret/infra/terraform`:
+  `cloudflare_api_token` (with the scopes listed in `tf/README.md`, including
+  Zone WAF: Edit on `xhousebreakx.org` for transit #12), the Proxmox
+  `pm_api_url`/`pm_user`/`pm_pass`, and the GitHub PAT for `bootstrap_flux`.
+- **Workflow reads OpenBao** with an AppRole that can only read that path: its
+  `role_id`/`secret_id` become Forgejo Actions secrets. The workflow logs in
+  with `bao`/`curl` and exports `CLOUDFLARE_API_TOKEN`, `PM_*` and
+  `TF_VAR_github_token` for the job only, masked in logs.
+- **Flow:** `terraform plan` on every push to `tf/`, with the plan in the job
+  log. `apply` only by manual `workflow_dispatch` of a saved plan.
+- **To decide:**
+  - **Where the code lives:** the infra repo is on GitHub. Forgejo pull mirrors
+    (the Forgejo follow-up above) don't run Actions, so either push a copy to
+    Forgejo, or run the job from a Forgejo repo that checks out GitHub.
+  - **Scope:** split Cloudflare (tunnel, DNS, rate limits) into its own root
+    module with its own state, so CI can't touch the VMs or k3s.
+    Proxmox/k3s/Flux can stay manual.
+- **Depends on:** Remote Terraform state. CI can't use the local
+  `tf/terraform.tfstate`.
+- **First user:** the transit API's tunnel, DNS and rate-limit change
+  (`be533c1`, transit #12), unless it's applied by hand first.
+
 ## Upcoming dates
 
 - **~2027-06:** Istio 1.32 support ends. Upgrade one minor at a time (charts
