@@ -25,6 +25,12 @@ spec:
           env:
             - name: TRANSIT_DATA_DIR
               value: /data
+            - name: TRANSIT_CTA_GTFSRT_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: cta-gtfsrt
+                  key: key
+                  optional: true # without it the realtime poller stays off
           ports:
             - name: http
               containerPort: 8080

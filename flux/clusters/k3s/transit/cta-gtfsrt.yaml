@@ -1,0 +1,19 @@
+# CTA GTFS-Realtime API key (transitdata.transitchicago.com), in OpenBao at
+# secret/transit/cta-gtfsrt. transitd reads it as TRANSIT_CTA_GTFSRT_KEY.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: cta-gtfsrt
+  namespace: transit
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  target:
+    name: cta-gtfsrt
+  data:
+    - secretKey: key
+      remoteRef:
+        key: transit/cta-gtfsrt
+        property: key
