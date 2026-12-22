@@ -17,9 +17,14 @@ spec:
         app: transitd
     spec:
       serviceAccountName: transitd
+      securityContext:
+        fsGroup: 65532 # makes the data volume writable for the nonroot user
       containers:
         - name: transitd
           image: git.xhousebreakx.org/roylarsen/transitd:main-c67600f-1797916899 # {"$imagepolicy": "flux-system:transitd"}
+          env:
+            - name: TRANSIT_DATA_DIR
+              value: /data
           ports:
             - name: http
               containerPort: 8080
@@ -35,11 +40,12 @@ spec:
             initialDelaySeconds: 10
             periodSeconds: 10
           resources:
+            # A CTA import peaks around 25 MB RSS; the rest is headroom.
             requests:
               cpu: 10m
-              memory: 32Mi
+              memory: 64Mi
             limits:
-              memory: 128Mi
+              memory: 256Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -47,6 +53,33 @@ spec:
             runAsUser: 65532
             capabilities:
               drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            # SQLite sorts in temp files while building indexes.
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: transitd-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 2Gi
+---
+# One SQLite file per feed (CTA ~390 MB) plus room for the next import's
+# temp file and download while the live one is still in use.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: transitd-data
+  namespace: transit
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: synology-csi-iscsi-retain
+  resources:
+    requests:
+      storage: 5Gi
 ---
 apiVersion: v1
 kind: Service

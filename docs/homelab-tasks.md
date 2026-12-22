@@ -103,7 +103,11 @@ Larger pieces of work. Each is a stub until it's planned.
   OpenBao `secret/transit/registry-pull` (read-only package token) into `transit`
   (on the `transitd` ServiceAccount) and `flux-system` (ImageRepository). Flux
   image automation bumps the tag like the blog. CI's push token is
-  `secret/transit/registry`. Public tunnel route and SQLite volume come later.
+  `secret/transit/registry`. Public tunnel route comes later.
+- **2026-12-22:** transitd imports GTFS schedules into SQLite on the 5Gi
+  `transitd-data` volume (`synology-csi-iscsi-retain`, mounted at `/data`), one
+  file per feed (CTA ~390 MB), checked daily. `/healthz` shows each feed's
+  calendar end and warns under 14 days left.
 - **2026-12-21:** Forgejo Actions runner (`flux/clusters/k3s/forgejo-runner`,
   forgejo-runner 13.3.0 + privileged `docker:29.10.2-dind`, capacity 1, 30Gi
   iSCSI volume for the Docker layer cache and `actions/cache`). Registered offline
