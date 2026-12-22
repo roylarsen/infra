@@ -31,6 +31,20 @@ spec:
                   name: cta-gtfsrt
                   key: key
                   optional: true # without it the realtime poller stays off
+            # Train/Bus Tracker keys for the GTFS-RT comparison (transit #13).
+            # Their ExternalSecrets are added once the keys are in OpenBao.
+            - name: TRANSIT_CTA_TRAINTRACKER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: cta-tracker
+                  key: train
+                  optional: true
+            - name: TRANSIT_CTA_BUSTRACKER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: cta-tracker
+                  key: bus
+                  optional: true
           ports:
             - name: http
               containerPort: 8080
