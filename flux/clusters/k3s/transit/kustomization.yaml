@@ -6,5 +6,6 @@ resources:
   - cta-gtfsrt.yaml
   - cta-tracker.yaml
   - transitd.yaml
+  - cloudflared.yaml
   - image-automation.yaml
   - ingress.yaml
