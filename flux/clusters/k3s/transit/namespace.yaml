@@ -1,0 +1,14 @@
+# Transit commute app (repo: git.xhousebreakx.org/roylarsen/transit).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: transit
+---
+# transitd runs as this account; it carries the registry pull secret.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: transitd
+  namespace: transit
+imagePullSecrets:
+  - name: forgejo-registry
