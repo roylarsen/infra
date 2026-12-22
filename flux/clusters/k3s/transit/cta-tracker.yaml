@@ -1,0 +1,25 @@
+# CTA Train Tracker and Bus Tracker API keys, in OpenBao at
+# secret/transit/traintracker and secret/transit/bustracker. transitd reads
+# them as TRANSIT_CTA_TRAINTRACKER_KEY / TRANSIT_CTA_BUSTRACKER_KEY to compare
+# GTFS-RT with the Trackers (transit #13).
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: cta-tracker
+  namespace: transit
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  target:
+    name: cta-tracker
+  data:
+    - secretKey: train
+      remoteRef:
+        key: transit/traintracker
+        property: key
+    - secretKey: bus
+      remoteRef:
+        key: transit/bustracker
+        property: key

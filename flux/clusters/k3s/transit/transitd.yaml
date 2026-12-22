@@ -32,7 +32,6 @@ spec:
                   key: key
                   optional: true # without it the realtime poller stays off
             # Train/Bus Tracker keys for the GTFS-RT comparison (transit #13).
-            # Their ExternalSecrets are added once the keys are in OpenBao.
             - name: TRANSIT_CTA_TRAINTRACKER_KEY
               valueFrom:
                 secretKeyRef:

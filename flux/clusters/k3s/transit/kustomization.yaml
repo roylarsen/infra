@@ -4,6 +4,7 @@ resources:
   - namespace.yaml
   - registry-pull.yaml
   - cta-gtfsrt.yaml
+  - cta-tracker.yaml
   - transitd.yaml
   - image-automation.yaml
   - ingress.yaml
