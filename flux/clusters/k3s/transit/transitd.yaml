@@ -21,7 +21,7 @@ spec:
         fsGroup: 65532 # makes the data volume writable for the nonroot user
       containers:
         - name: transitd
-          image: git.xhousebreakx.org/roylarsen/transitd:main-ac09833-1797958236 # {"$imagepolicy": "flux-system:transitd"}
+          image: git.xhousebreakx.org/roylarsen/transitd:main-8ac04d7-1797960245 # {"$imagepolicy": "flux-system:transitd"}
           env:
             - name: TRANSIT_DATA_DIR
               value: /data
