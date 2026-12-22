@@ -96,6 +96,9 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-22:** transitd polls CTA GTFS-Realtime trip updates every 30 s (key in
+  OpenBao `secret/transit/cta-gtfsrt`, ExternalSecret `cta-gtfsrt`, `a312278`).
+  `/healthz` shows realtime age, trips and trips matched to the schedule.
 - **2026-12-22:** Transit app backend `transitd` deployed (`flux/clusters/k3s/transit`,
   source in Forgejo `roylarsen/transit`): one replica, LAN-only at
   https://transit.xhousebreakx.org. Images come from the Forgejo registry, which
