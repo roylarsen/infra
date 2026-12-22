@@ -69,8 +69,7 @@ Larger pieces of work. Each is a stub until it's planned.
   instead of this machine, with credentials from OpenBao rather than local
   env vars or files.
 - **You:** put the tokens in OpenBao, e.g. under `secret/infra/terraform`:
-  `cloudflare_api_token` (with the scopes listed in `tf/README.md`, including
-  Zone WAF: Edit on `xhousebreakx.org` for transit #12), the Proxmox
+  `cloudflare_api_token` (with the scopes listed in `tf/README.md`), the Proxmox
   `pm_api_url`/`pm_user`/`pm_pass`, and the GitHub PAT for `bootstrap_flux`.
 - **Workflow reads OpenBao** with an AppRole that can only read that path: its
   `role_id`/`secret_id` become Forgejo Actions secrets. The workflow logs in
@@ -87,8 +86,9 @@ Larger pieces of work. Each is a stub until it's planned.
     Proxmox/k3s/Flux can stay manual.
 - **Depends on:** Remote Terraform state. CI can't use the local
   `tf/terraform.tfstate`.
-- **First user:** the transit API's tunnel, DNS and rate-limit change
-  (`be533c1`, transit #12), unless it's applied by hand first.
+- **Not in scope:** the transit project. It has its own tunnel, DNS record and
+  rate-limit rule, with Terraform in its own repo (roylarsen/transit
+  `deploy/terraform/`, #12), so it can move off the homelab.
 
 ## Upcoming dates
 
