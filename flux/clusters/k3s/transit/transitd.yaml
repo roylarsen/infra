@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: transitd
+  namespace: transit
+spec:
+  # One replica: the prediction cache is in-process and SQLite (issue #1) is single-writer.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: transitd
+  template:
+    metadata:
+      labels:
+        app: transitd
+    spec:
+      serviceAccountName: transitd
+      containers:
+        - name: transitd
+          image: git.xhousebreakx.org/roylarsen/transitd:main-f68612d-1797888406 # {"$imagepolicy": "flux-system:transitd"}
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 65532
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: transitd
+  namespace: transit
+  labels:
+    app: transitd
+spec:
+  selector:
+    app: transitd
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

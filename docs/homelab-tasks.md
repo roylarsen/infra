@@ -96,6 +96,14 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-22:** Transit app backend `transitd` deployed (`flux/clusters/k3s/transit`,
+  source in Forgejo `roylarsen/transit`): one replica, LAN-only at
+  https://transit.xhousebreakx.org. Images come from the Forgejo registry, which
+  refuses anonymous pulls: ESO renders `forgejo-registry` (dockerconfigjson) from
+  OpenBao `secret/transit/registry-pull` (read-only package token) into `transit`
+  (on the `transitd` ServiceAccount) and `flux-system` (ImageRepository). Flux
+  image automation bumps the tag like the blog. CI's push token is
+  `secret/transit/registry`. Public tunnel route and SQLite volume come later.
 - **2026-12-21:** Forgejo Actions runner (`flux/clusters/k3s/forgejo-runner`,
   forgejo-runner 13.3.0 + privileged `docker:29.10.2-dind`, capacity 1, 30Gi
   iSCSI volume for the Docker layer cache and `actions/cache`). Registered offline

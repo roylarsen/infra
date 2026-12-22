@@ -1,0 +1,57 @@
+# Flux image automation for transitd. CI (roylarsen/transit on Forgejo,
+# .forgejo/workflows/ci.yml) tags each build main-<short sha>-<unix timestamp>;
+# the policy picks the newest and the automation commits it to the
+# $imagepolicy marker in transitd.yaml on main.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: transitd
+  namespace: flux-system
+spec:
+  image: git.xhousebreakx.org/roylarsen/transitd
+  interval: 5m
+  secretRef:
+    name: forgejo-registry
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: transitd
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: transitd
+  filterTags:
+    pattern: '^main-[a-f0-9]+-(?P<ts>[0-9]+)$'
+    extract: '$ts'
+  policy:
+    numerical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: transitd
+  namespace: flux-system
+spec:
+  interval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: fluxcdbot
+        email: fluxcdbot@users.noreply.github.com
+      messageTemplate: |
+        Deploy transitd {{ range .Changed.Changes }}{{ .NewValue }}{{ end }}
+
+        Automated image update by Flux.
+    push:
+      branch: main
+  update:
+    path: ./flux/clusters/k3s/transit
+    strategy: Setters

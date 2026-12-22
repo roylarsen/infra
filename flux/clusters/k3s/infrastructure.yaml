@@ -342,6 +342,8 @@ spec:
   interval: 10m
   dependsOn:
     - name: external-secrets-config
+    - name: istio
+    - name: cert-manager-issuers
   path: ./flux/clusters/k3s/transit
   prune: true
   wait: true
