@@ -123,6 +123,12 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-22:** Project x API public at https://transit-api.xhousebreakx.org through
+  its own Cloudflare tunnel (Terraform in the project's repo, not `tf/`). The
+  cloudflared Deployment runs in the `transit` namespace (`629581a`) with its token
+  from OpenBao `secret/transit/cloudflared-tunnel`. Only the API paths are routed;
+  there's a zone rate-limit rule of 100 requests per 10 s per IP on that host.
+
 - **2026-12-22:** transitd polls CTA GTFS-Realtime trip updates every 30 s (key in
   OpenBao `secret/transit/cta-gtfsrt`, ExternalSecret `cta-gtfsrt`, `a312278`).
   `/healthz` shows realtime age, trips and trips matched to the schedule.
