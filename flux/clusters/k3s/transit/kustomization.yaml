@@ -9,3 +9,15 @@ resources:
   - cloudflared.yaml
   - image-automation.yaml
   - ingress.yaml
+  - monitoring.yaml
+configMapGenerator:
+  - name: transit-grafana-dashboard
+    namespace: monitoring
+    files:
+      - dashboards/transit.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled

@@ -1,0 +1,101 @@
+# Transit (repo: git.xhousebreakx.org/roylarsen/transit, issue #22): scraping,
+# alerts, and (in kustomization.yaml) the Grafana dashboard. Alertmanager has
+# only the null receiver, so alerts show in Grafana/Alertmanager but notify nobody.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: transitd
+  namespace: transit
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: transitd
+  podMetricsEndpoints:
+    - port: metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: cloudflared
+  namespace: transit
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: cloudflared
+  podMetricsEndpoints:
+    - port: metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: transit
+  namespace: transit
+  labels:
+    app.kubernetes.io/part-of: transit
+    app.kubernetes.io/component: monitoring
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: transit
+      rules:
+        - alert: TransitdDown
+          expr: up{job="transit/transitd"} == 0 or absent(up{job="transit/transitd"})
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "transitd is not being scraped (down or missing)"
+        - alert: TransitFeedRefreshFailing
+          # Refreshes run every few hours; 2h rides out one failed attempt's retry.
+          expr: max by (feed) (transit_feed_refresh_failing) == 1
+          for: 2h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Transit feed {{ $labels.feed }}: schedule refresh is failing"
+            description: "See last_error in /healthz."
+        - alert: TransitFeedCalendarEnding
+          # Same threshold as /healthz's warning (feed.ExpiryWarningDays).
+          expr: min by (feed) (transit_feed_calendar_days_left) < 14
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Transit feed {{ $labels.feed }}: schedule calendar ends in {{ $value }} days"
+        - alert: TransitFeedCalendarEnded
+          expr: min by (feed) (transit_feed_calendar_days_left) < 0
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Transit feed {{ $labels.feed }}: schedule calendar has ended; trips no longer resolve"
+        - alert: TransitRealtimeStale
+          expr: max by (feed) (transit_realtime_age_seconds) > 300
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Transit realtime {{ $labels.feed }}: data is {{ $value | humanizeDuration }} old"
+        - alert: TransitHigh5xxRate
+          expr: |
+            sum(rate(transit_http_requests_total{status=~"5.."}[10m]))
+              / sum(rate(transit_http_requests_total[10m])) > 0.05
+            and sum(rate(transit_http_requests_total[10m])) > 0.05
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Transit API: {{ $value | humanizePercentage }} of requests are failing (5xx)"
+        - alert: TransitTunnelDown
+          expr: sum(cloudflared_tunnel_ha_connections{namespace="transit"}) < 1 or absent(cloudflared_tunnel_ha_connections{namespace="transit"})
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Transit public tunnel has no connections to Cloudflare"

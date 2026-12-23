@@ -123,6 +123,12 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-23:** Project x monitoring (`flux/clusters/k3s/transit/monitoring.yaml`):
+  PodMonitors for transitd (metrics on its own port 9090, no Service routes to it)
+  and the project's cloudflared, a PrometheusRule (transitd down, schedule refresh
+  failing, calendar ending/ended, realtime stale, 5xx rate, tunnel down), and the
+  Grafana dashboard "Transit" (uid `transit`, `dashboards/transit.json`). Alerts go
+  to the null receiver like everything else.
 - **2026-12-22:** Project x API public at https://transit-api.xhousebreakx.org through
   its own Cloudflare tunnel (Terraform in the project's repo, not `tf/`). The
   cloudflared Deployment runs in the `transit` namespace (`629581a`) with its token
