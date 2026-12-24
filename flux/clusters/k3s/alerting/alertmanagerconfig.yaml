@@ -23,6 +23,24 @@ spec:
     - name: discord
       discordConfigs:
         - sendResolved: true
+          # Like the default Discord layout, but the link goes to Grafana's alert rule list
+          # instead of Prometheus's in-cluster URL.
+          message: |-
+            {{ with .Alerts.Firing }}Alerts Firing:
+            {{ range . }}Labels:
+            {{ range .Labels.SortedPairs }}- {{ .Name }} = {{ .Value }}
+            {{ end }}Annotations:
+            {{ range .Annotations.SortedPairs }}- {{ .Name }} = {{ .Value }}
+            {{ end }}Grafana: https://grafana.xhousebreakx.org/alerting/list?search={{ .Labels.alertname | urlquery }}
+
+            {{ end }}{{ end }}{{ with .Alerts.Resolved }}Alerts Resolved:
+            {{ range . }}Labels:
+            {{ range .Labels.SortedPairs }}- {{ .Name }} = {{ .Value }}
+            {{ end }}Annotations:
+            {{ range .Annotations.SortedPairs }}- {{ .Name }} = {{ .Value }}
+            {{ end }}Grafana: https://grafana.xhousebreakx.org/alerting/list?search={{ .Labels.alertname | urlquery }}
+
+            {{ end }}{{ end }}
           apiURL:
             name: alertmanager-discord
             key: webhook
