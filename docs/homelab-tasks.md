@@ -114,21 +114,24 @@ Larger pieces of work. Each is a stub until it's planned.
   automates it, and there is no active DigitalOcean token.
 - **Flux pushes to infra `main`.** `fluxcdbot` commits blog image tags, so pull
   before pushing. Pause with `flux suspend image update blag`.
-- **Alerts go nowhere.** Alertmanager only has the `null` receiver, so alerts
-  (including `FluxResourceNotReady`) are visible only in Prometheus,
-  Alertmanager and Grafana. Accepted for now.
 - **synology-csi skips TLS verification.** krang's DSM uses its default
   self-signed certificate, so the driver sets `insecureSkipVerify: true`.
   Accepted for the homelab.
 
 ## Done
 
+- **2026-12-23:** Alertmanager notifies Discord (`flux/clusters/k3s/alerting`).
+  The AlertmanagerConfig `discord` is the global config
+  (`alertmanagerSpec.alertmanagerConfiguration`). Every namespace's alerts go to
+  Discord, Watchdog and InfoInhibitor go to `null`, and the chart's default
+  inhibit rules still apply. The webhook comes from OpenBao `secret/discord` via
+  ESO. Tested with a test alert.
 - **2026-12-23:** Project x monitoring (`flux/clusters/k3s/transit/monitoring.yaml`):
   PodMonitors for transitd (metrics on its own port 9090, no Service routes to it)
   and the project's cloudflared, a PrometheusRule (transitd down, schedule refresh
   failing, calendar ending/ended, realtime stale, 5xx rate, tunnel down), and the
   Grafana dashboard "Transit" (uid `transit`, `dashboards/transit.json`). Alerts go
-  to the null receiver like everything else.
+  to Discord like everything else.
 - **2026-12-22:** Project x API public at https://transit-api.xhousebreakx.org through
   its own Cloudflare tunnel (Terraform in the project's repo, not `tf/`). The
   cloudflared Deployment runs in the `transit` namespace (`629581a`) with its token

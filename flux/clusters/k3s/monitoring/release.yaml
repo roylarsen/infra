@@ -62,6 +62,9 @@ spec:
                   storage: 10Gi
     alertmanager:
       alertmanagerSpec:
+        # Global config from the AlertmanagerConfig in flux/clusters/k3s/alerting.
+        alertmanagerConfiguration:
+          name: discord
         storage:
           volumeClaimTemplate:
             spec:
