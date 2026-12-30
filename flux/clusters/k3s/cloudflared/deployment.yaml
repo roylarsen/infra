@@ -18,6 +18,15 @@ spec:
       labels:
         app: cloudflared
     spec:
+      # Keep the two replicas on different nodes so a node drain or reboot
+      # never takes the tunnel (and the blog) down.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: cloudflared
       containers:
         - name: cloudflared
           image: cloudflare/cloudflared:2026.10.7
@@ -37,6 +46,11 @@ spec:
               port: 2000
             initialDelaySeconds: 10
             periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 2000
+            periodSeconds: 5
           resources:
             requests:
               cpu: 25m

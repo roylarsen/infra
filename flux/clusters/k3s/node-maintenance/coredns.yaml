@@ -1,0 +1,38 @@
+# CoreDNS is owned by k3s (bundled manifest), so its replica count is set by hand:
+#   kubectl -n kube-system scale deploy coredns --replicas=2
+# The bundled manifest has no replicas field, so the scale survives k3s restarts.
+# The blog path (cloudflared -> blag Service) needs in-cluster DNS, so keep one
+# CoreDNS pod up during node drains and alert if it drops back to one replica.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: coredns
+  namespace: kube-system
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      k8s-app: kube-dns
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: coredns-replicas
+  namespace: kube-system
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: coredns
+      rules:
+        - alert: CoreDNSSingleReplica
+          expr: kube_deployment_spec_replicas{namespace="kube-system",deployment="coredns"} < 2
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: CoreDNS has fewer than 2 replicas
+            description: >-
+              k3s may have reset it (e.g. after an upgrade). Node drains will
+              break in-cluster DNS and the blog. Fix with
+              kubectl -n kube-system scale deploy coredns --replicas=2

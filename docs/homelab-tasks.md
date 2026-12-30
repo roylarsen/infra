@@ -120,6 +120,12 @@ Larger pieces of work. Each is a stub until it's planned.
 
 ## Done
 
+- **2026-12-30:** Blog path made drain-safe. cloudflared: replicas spread across
+  nodes (DoNotSchedule), a readiness probe, and a PDB with minAvailable 1.
+  CoreDNS (owned by k3s) scaled to 2 by hand with
+  `kubectl -n kube-system scale deploy coredns --replicas=2`. Its PDB and the
+  `CoreDNSSingleReplica` alert are in `flux/clusters/k3s/node-maintenance`.
+  The blog already had 2 spread replicas and a PDB.
 - **2026-12-23:** Alertmanager notifies Discord (`flux/clusters/k3s/alerting`).
   The AlertmanagerConfig `discord` is the global config
   (`alertmanagerSpec.alertmanagerConfiguration`). Every namespace's alerts go to
